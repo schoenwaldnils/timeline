@@ -8,7 +8,6 @@ allowBuilds:
   spawn-sync: true
   utf-8-validate: true
 minimumReleaseAgeExclude:
-  - '@playwright/test@1.61.0'
   - '@vitest/expect@4.1.9'
   - '@vitest/mocker@4.1.9'
   - '@vitest/pretty-format@4.1.9'
@@ -16,7 +15,26 @@ minimumReleaseAgeExclude:
   - '@vitest/snapshot@4.1.9'
   - '@vitest/spy@4.1.9'
   - '@vitest/utils@4.1.9'
-  - playwright-core@1.61.0
-  - playwright@1.61.0
   - vitest@4.1.9
   - tsx@4.23.5
+  - '@algolia/abtesting@1.31.1'
+  - '@algolia/client-abtesting@5.65.1'
+  - '@algolia/client-analytics@5.65.1'
+  - '@algolia/client-common@5.65.1'
+  - '@algolia/client-insights@5.65.1'
+  - '@algolia/client-personalization@5.65.1'
+  - '@algolia/client-query-suggestions@5.65.1'
+  - '@algolia/client-search@5.65.1'
+  - '@algolia/ingestion@1.65.1'
+  - '@algolia/monitoring@1.65.1'
+  - '@algolia/recommend@5.65.1'
+  - '@algolia/requester-browser-xhr@5.65.1'
+  - '@algolia/requester-fetch@5.65.1'
+  - '@algolia/requester-node-http@5.65.1'
+  - algoliasearch@5.65.1
+  - '@playwright/test@1.65.2'
+  - playwright-core@1.65.2
+  - playwright@1.65.2
+overrides:
+  # SNYK-JS-UNDICI-22291102 (CVE-2026-116592): payload pins undici 7.30.1; drop once payload ships >=7.30.2
+  'payload>undici': 7.30.2
