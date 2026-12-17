@@ -38,7 +38,7 @@ export const LangSwitchView = forwardRef(
         <button
           className={css.LangSwitch_button}
           onClick={toggleIsActive}
-          aria-label={t('ui.change-language')}
+          aria-label={`${t('ui.language')}, ${t('ui.change-language')}`}
         >
           <LangIcon
             className={css.LangSwitch_svg}

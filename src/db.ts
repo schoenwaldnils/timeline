@@ -22,8 +22,15 @@ const pinSslMode = (connectionString: string): string => {
   return connectionString
 }
 
+const connectionString = process.env.POSTGRES_URL || ''
+
+// Dev schema push only against a local DB: pushing to Neon writes a `batch = -1`
+// row that makes the Vercel build's `payload migrate` abort.
+const isLocalDb = /@(localhost|127\.0\.0\.1)[:/]/.test(connectionString)
+
 export const db: Config['db'] = postgresAdapter({
   pool: {
-    connectionString: pinSslMode(process.env.POSTGRES_URL || ''),
+    connectionString: pinSslMode(connectionString),
   },
+  push: isLocalDb,
 })

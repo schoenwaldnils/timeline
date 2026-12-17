@@ -14,9 +14,7 @@ Guidance for coding agents working in this repository.
 - **After any schema/field change**, run `pnpm generate:payload-types` (and
   `pnpm generate:importmap` if admin components changed) so `src/payload-types.ts`
   stays in sync — much of the code imports its types from there.
-- **Do not bump `sharp` past Next's `^0.34.5` range.** A newer `sharp` adds a
-  second copy whose native libvips isn't traced into the Vercel function bundle,
-  500-ing every page in production. Keep the tree deduped to Next's version.
+- **Keep `sharp` on the range Next itself requires** (`optionalDependencies.sharp` in `node_modules/next/package.json`). A `sharp` outside that range adds a second copy whose native libvips isn't traced into the Vercel function bundle, 500-ing every page in production. After any `next` or `sharp` bump, `pnpm why sharp` must show one version.
 - **Styling is CSS Modules** (`*.module.css`); the `@emotion/*` packages are
   legacy. Do not add new emotion styles.
 - **Use the path aliases** (`@/*` → `src/*`, `@payload-config`, `@/payload-types`,
@@ -29,7 +27,7 @@ Guidance for coding agents working in this repository.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
