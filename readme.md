@@ -108,11 +108,7 @@ in Vercel's bundled serverless runtime (e.g. function file-tracing dropping a
 native `.so`) — which `next start` cannot reproduce, since it has the full
 `node_modules` on disk.
 
-> **Do not bump `sharp` past Next's range.** Next.js pins `sharp@^0.34.5` as an
-> optional dependency. Installing a newer `sharp` adds a second copy whose
-> native libvips isn't traced into the Vercel function bundle, 500-ing every
-> page. Keep the direct `sharp` dependency within Next's range so the tree
-> dedupes to one copy.
+> **Keep `sharp` within Next's range.** Next.js declares `sharp` as an optional dependency (see `optionalDependencies.sharp` in `node_modules/next/package.json`). A direct `sharp` outside that range adds a second copy whose native libvips isn't traced into the Vercel function bundle, 500-ing every page. After bumping `next` or `sharp`, check that `pnpm why sharp` shows one version.
 
 ## Content migration (Contentful → Payload)
 
