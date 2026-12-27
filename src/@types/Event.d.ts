@@ -1,8 +1,9 @@
 import type { RichTextContent } from './RichText.d'
+import type { TemporalRelation } from './TemporalRelation.d'
 
 export interface Event {
   id: string
-  year: number
+  year?: number
   name: string
   image?: {
     src: string
@@ -11,4 +12,5 @@ export interface Event {
   }
   richText?: RichTextContent
   wolLink?: string
+  temporalRelations?: TemporalRelation[]
 }

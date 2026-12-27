@@ -2,7 +2,7 @@ import { TimelineEvent } from '@/@types/TimelineEvent'
 import { Timespan } from '@/@types/Timespan'
 
 export function positionTimes(
-  times: Timespan[],
+  times: Omit<Timespan, 'rowIndex'>[],
   events: TimelineEvent[],
 ): {
   rows: number

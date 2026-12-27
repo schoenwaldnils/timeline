@@ -1,6 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
+import { ongoingField } from './fields/ongoing'
+import { temporalRelationsField } from './fields/temporalRelations'
+import { validateEndYear, validateStartYear } from './fields/years'
 import { algoliaAfterChange, algoliaAfterDelete } from './hooks/algolia'
+import { removeRelationsToEntry } from './hooks/removeRelationsToEntry'
+import { validateTemporalOrder } from './hooks/validateTemporalOrder'
 
 export const configTime: CollectionConfig<'time'> = {
   slug: 'time',
@@ -16,8 +21,13 @@ export const configTime: CollectionConfig<'time'> = {
   access: {
     read: () => true,
   },
+  // Several entries at once could contradict each other in ways a single check cannot see.
+  disableBulkEdit: true,
+  disableBulkDelete: true,
   hooks: {
+    beforeChange: [validateTemporalOrder],
     afterChange: [algoliaAfterChange],
+    beforeDelete: [removeRelationsToEntry],
     afterDelete: [algoliaAfterDelete],
   },
   fields: [
@@ -33,19 +43,21 @@ export const configTime: CollectionConfig<'time'> = {
     {
       name: 'startYear',
       type: 'number',
-      required: true,
       admin: {
-        description: 'Start year of the time period (negative for BCE)',
+        description: 'Start year of the time period (negative for BCE). Leave empty if unknown.',
       },
+      validate: validateStartYear,
     },
     {
       name: 'endYear',
       type: 'number',
       admin: {
-        description:
-          'End year of the time period (negative for BCE). Optional — open-ended periods (e.g. covenants) have no end.',
+        description: 'End year of the time period (negative for BCE). Leave empty if unknown.',
       },
+      validate: validateEndYear,
     },
+    ongoingField,
+    temporalRelationsField('time'),
     {
       name: 'image',
       type: 'relationship',

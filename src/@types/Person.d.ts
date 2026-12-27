@@ -1,6 +1,7 @@
 import type { Child } from './Child.d'
 import type { Parent } from './Parent.d'
 import type { RichTextContent } from './RichText.d'
+import type { TemporalRelation } from './TemporalRelation.d'
 
 export type RelatedPerson = {
   id: string
@@ -23,9 +24,10 @@ export type Person = {
   endBlurriness?: number
   age?: number
   spouse?: RelatedPerson[]
-  stillActive?: boolean
+  ongoing?: boolean
   parents?: Parent[]
   childs?: Child[]
   richText?: RichTextContent
   wolLink?: string
+  temporalRelations?: TemporalRelation[]
 }

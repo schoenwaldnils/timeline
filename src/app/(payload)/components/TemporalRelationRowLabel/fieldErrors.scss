@@ -1,0 +1,27 @@
+@import '~@payloadcms/ui/scss';
+
+/*
+ * Payload shows field errors in one line above the field, cuts off what does not fit and hides them
+ * on small screens. A contradiction names several entries and years, so its message needs more room.
+ * In these collections, errors wrap and take their own space between label and field instead.
+ */
+.collection-edit--person,
+.collection-edit--time,
+.collection-edit--event {
+  .field-error.tooltip {
+    display: block;
+    margin-bottom: base(0.4);
+    margin-left: auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    position: relative;
+    inset: auto;
+    transform: none;
+    white-space: normal;
+    width: fit-content;
+  }
+
+  .checkbox .field-error.tooltip {
+    margin-left: 0;
+  }
+}

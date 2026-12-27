@@ -2,6 +2,7 @@ import orderBy from 'lodash/orderBy'
 
 import type { Event } from '@/@types/Event.d'
 import type { Person, RelatedPerson } from '@/@types/Person.d'
+import type { TemporalRelation } from '@/@types/TemporalRelation.d'
 import type { Time } from '@/@types/Time.d'
 import type {
   Event as PayloadEvent,
@@ -11,6 +12,7 @@ import type {
 } from '@/payload-types'
 
 import { getTimePeriod } from '../utils'
+import { toOwnRelations } from './temporalRelations'
 
 type ImageData = { src: string; width: number; height: number }
 
@@ -32,7 +34,11 @@ const toRelatedPerson = (person: PayloadPerson): RelatedPerson => ({
   gender: person.gender,
 })
 
-export function formatPerson(doc: PayloadPerson, parentDocs: PayloadPerson[] = []): Person {
+export function formatPerson(
+  doc: PayloadPerson,
+  parentDocs: PayloadPerson[] = [],
+  inverseRelations: TemporalRelation[] = [],
+): Person {
   const spouse = (doc.spouse ?? []).filter(isPersonObject).map(toRelatedPerson)
   const childs = (doc.children ?? []).filter(isPersonObject).map(toRelatedPerson)
 
@@ -49,24 +55,27 @@ export function formatPerson(doc: PayloadPerson, parentDocs: PayloadPerson[] = [
       doc.startYear != null && doc.endYear != null
         ? getTimePeriod(doc.startYear, doc.endYear)
         : undefined,
-    stillActive: doc.stillActive ?? undefined,
+    ongoing: doc.ongoing ?? undefined,
     parents: parentDocs.map((p) => ({ id: String(p.id), gender: p.gender, name: p.name })),
     spouse: orderBy(spouse, ['name']),
     childs: orderBy(childs, ['name']),
     wolLink: doc.wolLink ?? undefined,
     richText: doc.content ?? undefined,
+    temporalRelations: [...toOwnRelations(doc.temporalRelations), ...inverseRelations],
   }
 }
 
-export function formatTime(doc: PayloadTime): Time {
+export function formatTime(doc: PayloadTime, inverseRelations: TemporalRelation[] = []): Time {
   return {
     id: String(doc.id),
     name: doc.name,
     image: relImage(doc.image),
     startYear: doc.startYear ?? undefined,
     endYear: doc.endYear ?? undefined,
+    ongoing: doc.ongoing ?? undefined,
     richText: doc.content ?? undefined,
     wolLink: doc.wolLink ?? undefined,
+    temporalRelations: [...toOwnRelations(doc.temporalRelations), ...inverseRelations],
   }
 }
 
@@ -74,9 +83,10 @@ export function formatTime(doc: PayloadTime): Time {
 // the timeline query returns (only id/name/year selected).
 export function formatEvent(
   doc: Pick<PayloadEvent, 'id' | 'name' | 'year'> & Partial<PayloadEvent>,
+  inverseRelations: TemporalRelation[] = [],
 ): Event {
   // `2020` is the legacy sentinel for "present day".
-  const year = doc.year === 2020 ? new Date().getFullYear() : doc.year
+  const year = doc.year === 2020 ? new Date().getFullYear() : (doc.year ?? undefined)
 
   return {
     id: String(doc.id),
@@ -85,5 +95,6 @@ export function formatEvent(
     year,
     richText: doc.content ?? undefined,
     wolLink: doc.wolLink ?? undefined,
+    temporalRelations: [...toOwnRelations(doc.temporalRelations), ...inverseRelations],
   }
 }
