@@ -17,9 +17,9 @@ modular pieces under `src/`: `collections`, `db.ts`, `jobs.ts`, `localization.ts
 
 - **Route groups** (`src/app/`): `(frontend)` serves the public timeline under
   `[locale]`; `(payload)` serves the admin UI and Payload's REST/GraphQL API.
-- **Data flow** is server-side: `(frontend)/[locale]/page.tsx` →
-  `fetchTimelineData(locale)` in `src/lib` (Payload local API) → `<Page>`. The
-  timeline does no client-side data fetching.
+- **Data flow** is server-side: `(frontend)/[locale]/page.tsx` → `fetchTimelineData(locale)` in `src/lib` (Payload local API) → `<Page>`. The Sequence does the same with `[locale]/sequence/page.tsx` → `fetchSequenceData(locale)` → `<Sequence>`. Only the sidebar and the search load data in the browser. Both pages are static: changed content appears with the next build.
+- **Two views**: the Timeline places entries true to scale, the Sequence (`/[locale]/sequence`) shows only their order. The order logic lives in `src/utils/sequence` as pure functions without Payload or React. `GLOSSARY.md` defines the terms, `docs/tasks/sequence-view.md` the rules.
+- **Temporal relations**: persons, times and events share the field `temporalRelations` (before, while, after another entry). Collection hooks in `src/collections/hooks` block saves that contradict the order and remove relations to deleted entries. The admin dashboard lists problems in existing data.
 - **Collections**: `media`, `event`, `time`, `person`, `user`. `event`/`time`/`person`
   each relate an `image` to `media`.
 - **Two i18n layers**: next-intl for the public site (`en`/`de`, `src/messages/*.json`,
@@ -41,6 +41,7 @@ pnpm dev                       # Next.js + Payload admin, HTTPS on :3002
 pnpm build                     # next build
 pnpm lint-fix                  # eslint --fix + remark (run before building)
 pnpm test                      # test:types + test:int (vitest) + test:e2e + lint
+pnpm test:db                   # hooks and reports against a throwaway Postgres (see Testing)
 pnpm generate:payload-types    # regenerate src/payload-types.ts after schema changes
 pnpm generate:importmap        # regenerate the Payload admin import map
 pnpm migrate:create            # create a DB migration from current schema
@@ -95,6 +96,14 @@ no-op. The browser search client reads the public app id + search key (`ALGOLIA_
 ```bash
 pnpm test          # test:types + test:int (vitest) + test:e2e (playwright) + lint
 pnpm test:e2e      # Playwright only
+pnpm test:db       # database tests, not part of `pnpm test`
+```
+
+`test:db` writes to and deletes from the database, so it needs its own one. It only accepts a `TEST_POSTGRES_URL` on localhost whose database is not called `timeline`. Create the database first; the tests set up the tables:
+
+```bash
+docker exec timeline-postgres-1 createdb -U postgres timeline_test
+TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5434/timeline_test pnpm test:db
 ```
 
 Locally, `test:e2e` runs against the dev server (`pnpm dev`, HTTPS). In CI
