@@ -10,6 +10,7 @@ import { useSidebarStore } from '@/hooks/useSidebarStore'
 
 import { LinkToWOL } from './ContentLinkWol'
 import { ContentTemplate } from './ContentTemplate'
+import { ContentTemporalRelations } from './ContentTemporalRelations'
 
 export const ContentPerson = ({
   id,
@@ -18,12 +19,14 @@ export const ContentPerson = ({
   startBlurriness,
   endYear,
   endBlurriness,
+  ongoing,
   age,
   spouse = [],
   parents,
   childs = [],
   richText,
   wolLink,
+  temporalRelations,
 }: Person) => {
   const t = useTranslations()
   const setSidebar = useSidebarStore((state) => state.setSidebar)
@@ -56,19 +59,19 @@ export const ContentPerson = ({
   return (
     <ContentTemplate title={name} editType="person" editId={id}>
       <TableList>
-        {startYear && (
+        {startYear != null && (
           <TableListItem title={t('time.born')}>
             {yearBlur('start', startYear, startBlurriness)}
           </TableListItem>
         )}
 
-        {endYear && (
+        {endYear != null && !ongoing && (
           <TableListItem title={t('time.died')}>
             {yearBlur('end', endYear, endBlurriness)}
           </TableListItem>
         )}
 
-        {age && !startBlurriness && !endBlurriness && (
+        {age != null && !startBlurriness && !endBlurriness && (
           <TableListItem title={t('time.span')}>
             {age} {t('time.year', { count: age })}
           </TableListItem>
@@ -121,6 +124,8 @@ export const ContentPerson = ({
             <TextButton onClick={() => setPerson(childs[0].id)}>{childs[0].name}</TextButton>
           </TableListItem>
         )}
+
+        <ContentTemporalRelations relations={temporalRelations} />
       </TableList>
 
       {richText && <RichText content={richText} />}

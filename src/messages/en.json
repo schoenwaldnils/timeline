@@ -9,6 +9,14 @@
     "mother": "mother",
     "child": "child{count, plural, =1 {} other {ren}}"
   },
+  "temporal-relations": {
+    "title": "temporal relations",
+    "before": "before",
+    "while": "while",
+    "after": "after",
+    "unknown-start": "start unknown",
+    "unknown-end": "end unknown"
+  },
   "time": {
     "extension-positive": "C.E.",
     "extension-negative": "B.C.E.",
@@ -22,6 +30,9 @@
     "span": "lifespan"
   },
   "ui": {
+    "view-timeline": "Timeline",
+    "view-sequence": "Sequence",
+    "change-view": "change view",
     "close-sidebar": "Close sidebar",
     "change-language": "change language",
     "language": "English",

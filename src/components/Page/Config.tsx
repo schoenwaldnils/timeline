@@ -1,26 +1,15 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import type { ReactNode } from 'react'
 
 const ThemeSwitch = dynamic(() => import('../ThemeSwitch').then((mod) => mod.ThemeSwitch), {
   ssr: false,
 })
 
-const Scaling = dynamic(() => import('../Scaling').then((mod) => mod.Scaling), {
-  ssr: false,
-})
-
-const ScaleIndicator = dynamic(
-  () => import('../Scaling/ScaleIndicator').then((mod) => mod.ScaleIndicator),
-  {
-    ssr: false,
-  },
-)
-
-export const Config = ({ className }: { className?: string }) => (
+export const Config = ({ className, children }: { className?: string; children?: ReactNode }) => (
   <div className={className}>
     <ThemeSwitch />
-    <Scaling />
-    <ScaleIndicator />
+    {children}
   </div>
 )

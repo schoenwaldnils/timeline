@@ -1,0 +1,19 @@
+.Sequence {
+  display: grid;
+  gap: 32px;
+  width: max-content;
+
+  /* The space at the bottom keeps the last rows clear of the fixed theme switch. */
+  padding: 16px 16px 96px;
+}
+
+.Sequence_band {
+  position: relative;
+}
+
+/* sm */
+@media (min-width: 481px) {
+  .Sequence {
+    padding: 24px 24px 96px;
+  }
+}

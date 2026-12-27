@@ -1,4 +1,5 @@
 export * from './ContentEvent'
 export * from './ContentPerson'
 export * from './ContentTemplate'
+export * from './ContentTemporalRelations'
 export * from './ContentTime'

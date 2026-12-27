@@ -9,6 +9,14 @@
     "mother": "Mutter",
     "child": "Kind{count, plural, =1 {} other {er}}"
   },
+  "temporal-relations": {
+    "title": "Zeitliche Beziehungen",
+    "before": "vor",
+    "while": "während",
+    "after": "nach",
+    "unknown-start": "Beginn unbekannt",
+    "unknown-end": "Ende unbekannt"
+  },
   "time": {
     "extension-positive": "u.Z.",
     "extension-negative": "v.u.Z.",
@@ -22,6 +30,9 @@
     "span": "Lebensdauer"
   },
   "ui": {
+    "view-timeline": "Timeline",
+    "view-sequence": "Abfolge",
+    "change-view": "Ansicht wechseln",
     "close-sidebar": "Seitenleiste schließen",
     "change-language": "Sprache ändern",
     "language": "Deutsch",
@@ -32,7 +43,7 @@
     "filter-elements": "filter Elemente",
     "person": "Person{count, plural, =1 {} other {en}}",
     "time": "Zeitabschnitt{count, plural, =1 {} other {e}}",
-    "event": "Ereignis{count, plural, =1 {} other {e}}",
+    "event": "Ereignis{count, plural, =1 {} other {se}}",
     "not-found": "Kein {{type}} gefunden",
     "not-found_female": "Keine {{type}} gefunden",
     "toggle-dark-mode": "zwischen hellem und dunklem Modus wechseln"
