@@ -31,7 +31,9 @@ modular pieces under `src/`: `collections`, `db.ts`, `jobs.ts`, `localization.ts
 - **DB**: `src/db.ts` normalizes the connection string's `sslmode` before the
   postgres adapter. Schema auto-syncs in dev; production runs `payload migrate` in
   the Vercel build.
-- **Styling**: CSS Modules (`*.module.css`) + `postcss-custom-media`. The
+- **Styling**: CSS Modules (`*.module.css`). Breakpoints are defined once in
+  `src/components/GlobalStyles/viewports.css` and work in every CSS file without an
+  import, e.g. `@media (--viewport-sm)` (wired up in `postcss.config.mjs`). The
   `@emotion/*` packages are legacy and unused in `src`.
 
 ## Scripts

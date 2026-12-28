@@ -11,6 +11,9 @@ importers:
 
   .:
     dependencies:
+      '@csstools/postcss-global-data':
+        specifier: ^4.0.0
+        version: 4.0.0(postcss@8.5.23)
       '@emotion/react':
         specifier: ^11.11.4
         version: 11.14.0(@types/react@19.3.3)(react@19.3.1)
@@ -947,6 +950,12 @@ packages:
     peerDependencies:
       '@csstools/css-parser-algorithms': ^4.0.3
       '@csstools/css-tokenizer': ^4.0.3
+
+  '@csstools/postcss-global-data@4.0.0':
+    resolution: {integrity: sha512-mPKrL3Tzt8k1V+hTkU8XTH6JKRekB97oKHv/MekC9nfmRa+gMf1swlHRt8YK722sYN4xOipl17FZst99jsScLA==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      postcss: ^8.4
 
   '@date-fns/tz@1.2.0':
     resolution: {integrity: sha512-LBrd7MiJZ9McsOgxqWX7AaxrDjcFVjWH/tIKJd7pnR7McaslGYOP1QmmiBXdJH/H/yLCT+rcQ7FaPBUxRGUtrg==}
@@ -8708,6 +8717,10 @@ snapshots:
     dependencies:
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-tokenizer': 4.0.3
+
+  '@csstools/postcss-global-data@4.0.0(postcss@8.5.23)':
+    dependencies:
+      postcss: 8.5.23
 
   '@date-fns/tz@1.2.0': {}
 

@@ -39,7 +39,7 @@
 }
 
 /* sm */
-@media (min-width: 481px) {
+@media (--viewport-sm) {
   .ViewSwitch {
     gap: 0.75rem;
   }
