@@ -65,7 +65,7 @@ Items 1 and 2 normally occur only if data bypassed the admin. One exception: the
 - A relation that cannot be satisfied is ignored. The page never fails because of it.
 - Clicking an entry opens the sidebar, outlines its related entries and dims the others. Nothing is dimmed if it has no relations. There are no connector lines.
 - The persons / times / events filter applies. Hidden entries still count for the order, so nothing moves sideways.
-- The page is static, like the Timeline: changed content appears with the next build.
+- The page is static, like the Timeline. Saving or deleting an entry refreshes both. (Changed on 2026-12-28; before, changed content appeared with the next build.)
 - Phones get the same view with horizontal scrolling. Names stay visible while scrolling.
 
 ### Sidebar
