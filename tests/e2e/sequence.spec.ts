@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures'
+
+/** The groups are the bands of the sequence. */
+const entriesOf = (page: Page) => page.getByRole('group').getByRole('button')
+
+const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
 const pages = [
   { route: '/de/sequence', title: 'Abfolge | Timeline', current: 'Abfolge' },
@@ -18,10 +24,46 @@ for (const { route, title, current } of pages) {
 
 test('sequence page (de) has no a11y violations', async ({ page }) => {
   await page.goto('/de/sequence', { waitUntil: 'networkidle' })
+  // Without entries there would be hardly anything to check.
+  await expect(entriesOf(page).first()).toBeVisible()
+
+  const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze()
+  expect(violations).toEqual([])
+})
+
+test('sequence page (de) has no a11y violations with a selected entry', async ({ page }) => {
+  await page.goto('/de/sequence')
+  const entry = entriesOf(page).first()
+  await entry.click()
+  await expect(entry).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('dialog').getByRole('heading').first()).toBeInViewport({ ratio: 1 })
+
+  // TODO: include the sidebar once its green text links have enough contrast (2.75, needs 4.5).
   const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .withTags(wcagTags)
+    .exclude('[role="dialog"]')
     .analyze()
   expect(violations).toEqual([])
+})
+
+test('the last entries can be scrolled out from under the open sidebar', async ({ page }) => {
+  // On a wide screen, a few entries would not reach the sidebar at all.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/de/sequence')
+  const entries = entriesOf(page)
+  await entries.first().click()
+  const sidebar = page.getByRole('dialog')
+  await expect(sidebar.getByRole('heading').first()).toBeInViewport({ ratio: 1 })
+
+  await page.locator('[class*="Page_content"]').evaluate((element) => {
+    element.scrollLeft = element.scrollWidth
+  })
+
+  const lastEnd = await entries.evaluateAll((elements) =>
+    Math.max(...elements.map((element) => element.getBoundingClientRect().right)),
+  )
+  const sidebarStart = await sidebar.evaluate((element) => element.getBoundingClientRect().left)
+  expect(lastEnd).toBeLessThanOrEqual(sidebarStart)
 })
 
 test('the view switch leads to the sequence and back in the same language', async ({ page }) => {

@@ -11,12 +11,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # Every run gets its own empty database, so it never depends on or touches the live one.
+    # Every run gets its own databases, so it never depends on or touches the live one.
     services:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: timeline
+          POSTGRES_DB: timeline_ci
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
         ports:
@@ -28,7 +28,7 @@ jobs:
           --health-retries 5
     env:
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-      POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/timeline
+      POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/timeline_ci
       PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       ALGOLIA_APPLICATION_ID: e2e-test-app-id
@@ -77,6 +77,11 @@ jobs:
       - name: migrate database
         run: pnpm migrate
 
+      - name: add sample entries
+        run: pnpm db:seed:test
+        env:
+          TEST_POSTGRES_URL: ${{ env.POSTGRES_URL }}
+
       - name: build
         run: pnpm build
 
@@ -85,6 +90,15 @@ jobs:
 
       - name: test int
         run: pnpm test:int
+
+      # These tests set up the tables themselves, so they need a database without migrations.
+      - name: create database for test db
+        run: docker exec ${{ job.services.postgres.id }} createdb -U postgres timeline_test
+
+      - name: test db
+        run: pnpm test:db
+        env:
+          TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/timeline_test
 
       - name: lint ts
         run: pnpm lint:ts
