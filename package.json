@@ -27,6 +27,7 @@
     "generate:favicons": "real-favicon generate faviconDescription.json faviconData.json public/assets/images/favicons",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
+    "db:seed:test": "NODE_ENV=production tsx scripts/seed-test-data.ts",
     "export:contentful": "contentful space export --config contentful-export.config.json --space-id \"$NEXT_PUBLIC_CONTENTFUL_SPACE_ID\" --management-token \"$CONTENTFUL_CMA_TOKEN\"",
     "migrate:contentful": "tsx scripts/import-from-contentful.ts",
     "reindex:algolia": "tsx scripts/reindex-algolia.ts",

@@ -109,7 +109,9 @@ TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5434/timeline_test pnpm
 Locally, `test:e2e` runs against the dev server (`pnpm dev`, HTTPS). In CI
 (`.github/workflows/test.yml`) it runs against `pnpm start` (`next start`).
 
-The `test` workflow starts its own empty Postgres and applies the migrations before the build. It does not use the live database, and the pages have no entries there.
+The `test` workflow starts its own Postgres and does not use the live database. Before the build it applies the migrations and adds a few sample entries, so the browser tests check pages with content. It also runs `test:db`, in a second database.
+
+`pnpm db:seed:test` adds the sample entries. It needs a `TEST_POSTGRES_URL` as above, with the migrations applied, and refuses to run if the database already has entries.
 
 A separate **post-deploy smoke gate** (`.github/workflows/smoke.yml`) runs on
 Vercel's `deployment_status` for every preview and production deploy: it points
