@@ -5,6 +5,10 @@ import { colors, shades, themeColors } from './colors'
 
 export default {
   title: 'Colors',
+  parameters: {
+    // Swatches show the palette as it is, not text on a background the app uses.
+    a11y: { options: { rules: { 'color-contrast': { enabled: false } } } },
+  },
 }
 
 const isDark = (color: string) => Color(color).isDark()

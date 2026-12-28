@@ -8,7 +8,7 @@ export default {
   },
 }
 
-export const header = () => (
+export const Default = () => (
   <div
     style={{
       height: '80vh',

@@ -6,7 +6,7 @@ export default {
   title: 'Loading',
   component: LoadingComponent,
   parameters: {
-    percy: { skip: true },
+    chromatic: { disableSnapshot: true },
   },
 }
 

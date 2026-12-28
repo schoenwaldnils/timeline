@@ -4,11 +4,11 @@ export default {
   title: 'Table List',
   component: TableList,
   parameters: {
-    percy: { skip: true },
+    chromatic: { disableSnapshot: true },
   },
 }
 
-export const tableList = () => (
+export const Default = () => (
   <TableList>
     <TableListItem title="TestItem1">Lorem</TableListItem>
     <TableListItem title="TestItem2">Ipsum</TableListItem>

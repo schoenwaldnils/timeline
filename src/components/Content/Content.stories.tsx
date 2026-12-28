@@ -19,11 +19,6 @@ export const Person = () => (
     name="Jon Doe"
     gender="male"
     startYear={1900}
-    image={{
-      src: 'https://images.ctfassets.net/81noh8m93vcd/7QNjYQCgQ8qaaikGqm2eG/080dccea68b8cb219b132d8928a1ccfe/1102013272_univ_sqr_xl.jpg',
-      width: 500,
-      height: 500,
-    }}
     parents={[
       {
         id: '8d9htmcSCAAyIKoQqqSAm',
@@ -34,4 +29,9 @@ export const Person = () => (
     wolLink="#asd"
   />
 )
+Person.parameters = {
+  // TODO: remove once the green text links have enough contrast (2.6 to 2.75, needs 4.5).
+  a11y: { test: 'todo' },
+}
+
 export const Time = () => <ContentTime id="abc" name="Test time" startYear={100} />

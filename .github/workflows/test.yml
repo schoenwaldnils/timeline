@@ -91,6 +91,9 @@ jobs:
       - name: test int
         run: pnpm test:int
 
+      - name: test stories
+        run: pnpm test:stories
+
       # These tests set up the tables themselves, so they need a database without migrations.
       - name: create database for test db
         run: docker exec ${{ job.services.postgres.id }} createdb -U postgres timeline_test

@@ -1,0 +1,10 @@
+{
+  "name": "timeline-visual-tests",
+  "version": "0.0.0",
+  "description": "Private Storybook addon, installed apart from the app because CI and Vercel cannot reach its registry",
+  "private": true,
+  "devDependencies": {
+    "@fpm/storybook-addon-local-visual-tests": "^0.1.0",
+    "playwright-core": "1.65.2"
+  }
+}
