@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import type { AlgoliaIndex } from '@/@types/algolia.d'
 import type { FormatedData } from '@/@types/Data.d'
-import { fetchContentData } from '@/lib/fetchContentData'
+import { fetchSidebarContent } from '@/lib/fetchSidebarContent'
 
 export const useFetchSidebarData = <T extends AlgoliaIndex>({
   type,
@@ -26,7 +26,7 @@ export const useFetchSidebarData = <T extends AlgoliaIndex>({
   useEffect(() => {
     let active = true
 
-    fetchContentData(type, id, locale)
+    fetchSidebarContent(type, id, locale)
       .then((data) => {
         if (active) setResult({ key: `${type}:${id}:${locale}`, data })
       })

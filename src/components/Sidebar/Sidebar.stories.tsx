@@ -22,7 +22,7 @@ const meta = {
     ),
   ],
   beforeEach: () => {
-    // The entry comes from `.storybook/mocks/fetchContentData.ts`.
+    // The entry comes from `.storybook/mocks/fetchSidebarContent.ts`.
     useSidebarStore.setState({ active: true, type: 'person', id: '1' })
     return () => useSidebarStore.setState({ active: false, type: undefined, id: undefined })
   },

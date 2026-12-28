@@ -1,13 +1,11 @@
-'use server'
-
 import config from '@payload-config'
-import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
 import type { AlgoliaIndex } from '@/@types/algolia.d'
 import type { FormatedData } from '@/@types/Data.d'
 import { i18n, type Locale } from '@/i18n-config'
-import { sidebarCacheTag } from '@/lib/sidebarCache'
+import { cacheContent } from '@/lib/contentCache'
+import { sidebarCacheTag, sidebarEntryTypes } from '@/lib/sidebarCache'
 import { formatEvent, formatPerson, formatTime } from '@/utils/objectFormating/formatData'
 import { toInverseRelations } from '@/utils/objectFormating/temporalRelations'
 import { toEntryKey } from '@/utils/sequence'
@@ -42,11 +40,11 @@ const fetchInverseRelations = async (
  * local API. For persons it also resolves parents via the reverse `children`
  * relationship (the persons whose `children` include this id).
  */
-const loadContentData = async <T extends AlgoliaIndex>(
-  type: T,
+const loadContentData = async (
+  type: AlgoliaIndex,
   id: number,
   locale: Locale,
-): Promise<FormatedData<T>> => {
+): Promise<FormatedData<AlgoliaIndex> | null> => {
   const payload = await getPayload({ config })
 
   switch (type) {
@@ -58,7 +56,7 @@ const loadContentData = async <T extends AlgoliaIndex>(
         depth: 1,
         disableErrors: true,
       })
-      if (!doc) throw new SidebarEntryNotFound()
+      if (!doc) return null
 
       const [parents, inverse] = await Promise.all([
         payload.find({
@@ -71,7 +69,7 @@ const loadContentData = async <T extends AlgoliaIndex>(
         fetchInverseRelations(payload, type, doc.id, locale),
       ])
 
-      return formatPerson(doc, parents.docs, inverse) as FormatedData<T>
+      return formatPerson(doc, parents.docs, inverse)
     }
 
     case 'time': {
@@ -82,11 +80,11 @@ const loadContentData = async <T extends AlgoliaIndex>(
         depth: 1,
         disableErrors: true,
       })
-      if (!doc) throw new SidebarEntryNotFound()
+      if (!doc) return null
 
       const inverse = await fetchInverseRelations(payload, type, doc.id, locale)
 
-      return formatTime(doc, inverse) as FormatedData<T>
+      return formatTime(doc, inverse)
     }
 
     case 'event': {
@@ -97,47 +95,30 @@ const loadContentData = async <T extends AlgoliaIndex>(
         depth: 1,
         disableErrors: true,
       })
-      if (!doc) throw new SidebarEntryNotFound()
+      if (!doc) return null
 
       const inverse = await fetchInverseRelations(payload, type, doc.id, locale)
 
-      return formatEvent(doc, inverse) as FormatedData<T>
+      return formatEvent(doc, inverse)
     }
-
-    default:
-      throw new SidebarEntryNotFound()
   }
 }
 
-class SidebarEntryNotFound extends Error {}
-
-export const fetchContentData = async <T extends AlgoliaIndex>(
-  type: T,
+export const fetchContentData = async (
+  type: string,
   id: string,
-  locale: Locale,
-): Promise<FormatedData<T> | null> => {
-  if (
-    (type !== 'person' && type !== 'time' && type !== 'event') ||
-    typeof id !== 'string' ||
-    !/^\d+$/.test(id) ||
-    !i18n.locales.includes(locale)
-  ) {
-    return null
-  }
+  locale: string,
+): Promise<FormatedData<AlgoliaIndex> | null> => {
+  const entryType = sidebarEntryTypes.find((validType) => validType === type)
+  const entryLocale = i18n.locales.find((validLocale) => validLocale === locale)
+  if (!entryType || !entryLocale || !/^[1-9]\d*$/.test(id)) return null
 
   const entryId = Number(id)
-  if (!Number.isSafeInteger(entryId) || entryId <= 0) return null
+  if (!Number.isSafeInteger(entryId)) return null
 
-  const loadCachedContent = unstable_cache(loadContentData<T>, ['sidebar-content-v1'], {
-    tags: [sidebarCacheTag(toEntryKey(type, entryId))],
-    // Refresh eventually for direct database writes and scripts run outside Next.js.
-    revalidate: 3600,
-  })
+  const loadCachedContent = cacheContent('sidebar-content', loadContentData, [
+    sidebarCacheTag(toEntryKey(entryType, entryId)),
+  ])
 
-  try {
-    return await loadCachedContent(type, entryId, locale)
-  } catch (error) {
-    if (error instanceof SidebarEntryNotFound) return null
-    throw error
-  }
+  return loadCachedContent(entryType, entryId, entryLocale)
 }

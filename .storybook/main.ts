@@ -50,7 +50,7 @@ const config: StorybookConfig = {
       resolve: {
         alias: [
           // Stories run without a server.
-          { find: '@/lib/fetchContentData', replacement: mock('fetchContentData') },
+          { find: '@/lib/fetchSidebarContent', replacement: mock('fetchSidebarContent') },
           { find: '@/hooks/useGetUser', replacement: mock('useGetUser') },
         ],
       },
