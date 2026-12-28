@@ -109,6 +109,8 @@ TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5434/timeline_test pnpm
 Locally, `test:e2e` runs against the dev server (`pnpm dev`, HTTPS). In CI
 (`.github/workflows/test.yml`) it runs against `pnpm start` (`next start`).
 
+The `test` workflow starts its own empty Postgres and applies the migrations before the build. It does not use the live database, and the pages have no entries there.
+
 A separate **post-deploy smoke gate** (`.github/workflows/smoke.yml`) runs on
 Vercel's `deployment_status` for every preview and production deploy: it points
 Playwright at the live deployment (`PLAYWRIGHT_BASE_URL` → `tests/smoke/`) and

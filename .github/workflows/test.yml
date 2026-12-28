@@ -11,9 +11,24 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Every run gets its own empty database, so it never depends on or touches the live one.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: timeline
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     env:
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-      POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
+      POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/timeline
       PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       ALGOLIA_APPLICATION_ID: e2e-test-app-id
@@ -57,6 +72,10 @@ jobs:
 
       - name: test types
         run: pnpm test:types
+
+      # The build reads the database to prerender the pages, so the tables must exist first.
+      - name: migrate database
+        run: pnpm migrate
 
       - name: build
         run: pnpm build

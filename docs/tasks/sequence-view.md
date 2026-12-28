@@ -145,7 +145,7 @@ A time with an unknown end is hidden there, as persons with an unknown end are t
 ### 7. Release
 
 - [x] Update `readme.md` (architecture) and `docs/database-setup.md` (preview databases). ✅ 2026-12-27
-- [ ] Open decision, before merging: which database CI uses. The `test` workflow builds against the GitHub secret `POSTGRES_URL`, and `pnpm build` fails there without the new tables (checked locally on 2026-12-27). If the secret points to the live database, the check on the pull request cannot pass before the release, and the run on `main` can start before the deployment has migrated. Recommended: a Postgres service in the workflow with the migrations applied.
+- [x] The `test` workflow uses its own database: an empty Postgres service that gets the migrations before the build. It no longer reads the GitHub secret `POSTGRES_URL`. (Decided and implemented on 2026-12-28. The database has no entries, so in CI the accessibility tests check both pages without entries.) ✅ 2026-12-28
 - [ ] The migration runs as part of the production deployment only. Do not run it against the live database by hand.
 - [ ] After the release, in a separate deployment: a hand-written migration that drops `person.still_active`.
 
