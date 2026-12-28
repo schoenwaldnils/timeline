@@ -6,7 +6,7 @@ export default {
   component: Scaling,
 }
 
-export const scaling = () => (
+export const Default = () => (
   <div
     style={{
       display: 'flex',

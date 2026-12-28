@@ -1,6 +1,4 @@
 .Event {
-  composes: Button from '../Button/Button.module.css';
-
   position: absolute;
   display: inline-flex;
   align-items: center;

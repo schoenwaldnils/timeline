@@ -4,7 +4,7 @@ export default {
   title: 'Timeline Cursor',
   component: TimelineCursorView,
   parameters: {
-    percy: { skip: true },
+    chromatic: { disableSnapshot: true },
   },
 }
 
@@ -14,7 +14,7 @@ export const TimelineCursor = () => {
       style={{
         width: '1500px',
         height: '400px',
-        backgroundColor: '#ff000050',
+        border: '1px solid var(--cb6)',
       }}
     >
       <TimelineCursorView pixelYear={100} scale={1} />

@@ -13,4 +13,9 @@ const props = {
   currentLocale: 'en',
 }
 
-export const LangSwitch: FC = () => <LangSwitchView {...props} isActive={true} />
+// The switch only appears in the header, so it needs the header's background.
+export const LangSwitch: FC = () => (
+  <div style={{ padding: '1rem', backgroundColor: 'var(--Header-backgroundColor)' }}>
+    <LangSwitchView {...props} isActive={true} />
+  </div>
+)

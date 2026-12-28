@@ -1,0 +1,67 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@fpm/storybook-addon-local-visual-tests':
+        specifier: ^0.1.0
+        version: 0.1.0
+      playwright-core:
+        specifier: 1.65.2
+        version: 1.65.2
+
+packages:
+
+  '@fpm/storybook-addon-local-visual-tests@0.1.0':
+    resolution: {integrity: sha512-eb7zRe2eN57luRJwsy5ARU7ugtD+s/8+0BAmhw6JOd633rauJrWI0y3F5WDfCrOOR8hh+MnU/hmWtSxQ5RZSZg==, tarball: https://forgejo.schoenwald.dev/api/packages/fpm/npm/%40fpm%2Fstorybook-addon-local-visual-tests/-/0.1.0/storybook-addon-local-visual-tests-0.1.0.tgz}
+    peerDependencies:
+      storybook: ^0.0.0-0 || ^10.1.0 || ^10.1.0-0 || ^10.2.0-0 || ^10.3.0-0 || ^10.4.0-0 || ^10.5.0-0 || ^10.6.0-0
+
+  ansi-regex@6.6.0:
+    resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}
+    engines: {node: '>=12'}
+
+  pixelmatch@7.2.0:
+    resolution: {integrity: sha512-xhcb4yHu9sM/G7foGzoLtXYcC0zHEaOXXjRKhGup0fw78Nf2Tkiapv4EQyMzrbcmQPsllAI7DbFY2UT7PlI9Pg==}
+    hasBin: true
+
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  pngjs@7.0.0:
+    resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
+    engines: {node: '>=14.19.0'}
+
+  strip-ansi@7.2.0:
+    resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
+    engines: {node: '>=12'}
+
+snapshots:
+
+  '@fpm/storybook-addon-local-visual-tests@0.1.0':
+    dependencies:
+      pixelmatch: 7.2.0
+      playwright-core: 1.65.2
+      pngjs: 7.0.0
+      strip-ansi: 7.2.0
+
+  ansi-regex@6.6.0: {}
+
+  pixelmatch@7.2.0:
+    dependencies:
+      pngjs: 7.0.0
+
+  playwright-core@1.65.2: {}
+
+  pngjs@7.0.0: {}
+
+  strip-ansi@7.2.0:
+    dependencies:
+      ansi-regex: 6.6.0

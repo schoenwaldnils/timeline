@@ -43,6 +43,9 @@ pnpm dev                       # Next.js + Payload admin, HTTPS on :3002
 pnpm build                     # next build
 pnpm lint-fix                  # eslint --fix + remark (run before building)
 pnpm test                      # test:types + test:int (vitest) + test:e2e + lint
+pnpm test:stories              # every Storybook story in Chromium, incl. accessibility
+pnpm storybook                 # component workbench on :6006 (see Storybook)
+pnpm build-storybook           # static Storybook in storybook-static/
 pnpm test:db                   # hooks and reports against a throwaway Postgres (see Testing)
 pnpm generate:payload-types    # regenerate src/payload-types.ts after schema changes
 pnpm generate:importmap        # regenerate the Payload admin import map
@@ -98,6 +101,7 @@ no-op. The browser search client reads the public app id + search key (`ALGOLIA_
 ```bash
 pnpm test          # test:types + test:int (vitest) + test:e2e (playwright) + lint
 pnpm test:e2e      # Playwright only
+pnpm test:stories  # Storybook stories, not part of `pnpm test`
 pnpm test:db       # database tests, not part of `pnpm test`
 ```
 
@@ -111,7 +115,7 @@ TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5434/timeline_test pnpm
 Locally, `test:e2e` runs against the dev server (`pnpm dev`, HTTPS). In CI
 (`.github/workflows/test.yml`) it runs against `pnpm start` (`next start`).
 
-The `test` workflow starts its own Postgres and does not use the live database. Before the build it applies the migrations and adds a few sample entries, so the browser tests check pages with content. It also runs `test:db`, in a second database.
+The `test` workflow starts its own Postgres and does not use the live database. Before the build it applies the migrations and adds a few sample entries, so the browser tests check pages with content. It also runs `test:stories`, and `test:db` in a second database.
 
 `pnpm db:seed:test` adds the sample entries. It needs a `TEST_POSTGRES_URL` as above, with the migrations applied, and refuses to run if the database already has entries.
 
@@ -124,6 +128,57 @@ native `.so`) — which `next start` cannot reproduce, since it has the full
 `node_modules` on disk.
 
 > **Keep `sharp` within Next's range.** Next.js declares `sharp` as an optional dependency (see `optionalDependencies.sharp` in `node_modules/next/package.json`). A direct `sharp` outside that range adds a second copy whose native libvips isn't traced into the Vercel function bundle, 500-ing every page. After bumping `next` or `sharp`, check that `pnpm why sharp` shows one version.
+
+## Storybook
+
+[Storybook](https://storybook.js.org/) shows the components on their own, without Payload, a database or Algolia. Stories live next to their component as `*.stories.tsx`.
+
+```bash
+pnpm storybook         # http://localhost:6006
+pnpm test:stories      # render every story in Chromium and check accessibility
+```
+
+The browser tests need Chromium once: `pnpm exec playwright install chromium`.
+
+- `.storybook/main.ts` holds the build setup. SVGs become React components with the same options as in Next.js (`svgr.config.js`), and `.storybook/mocks/` replaces the two modules that ask the server.
+- `.storybook/preview.tsx` loads the global styles and the translations. Language and theme come from the toolbar.
+- Accessibility violations fail `pnpm test:stories`. Stories with `a11y: { test: 'todo' }` have a known violation, described in a `TODO` next to it.
+
+### Visual tests
+
+The addon `@fpm/storybook-addon-local-visual-tests` compares each story with a saved image, its baseline. It runs on your machine only: CI does not compare images.
+
+1. Run `pnpm storybook` and start "Visual tests" in the testing panel at the bottom left.
+2. Open a changed story and compare the images in its "Visual tests" tab.
+3. Accept the change if it is intended, and commit the new image from `.storybook/visual-baselines/`.
+
+The baselines were made on macOS. Other systems render fonts differently and report changes everywhere. By default a story is captured at 320px. `parameters.chromatic` in a story adds sizes (`modes`) or turns the capture off (`disableSnapshot`).
+
+#### Install the addon
+
+The addon comes from a private registry on `forgejo.schoenwald.dev`, which GitHub Actions and Vercel cannot reach. It therefore has its own package in `.storybook/visual-tests/`, and `pnpm install` in the repo root skips it. Without the addon, Storybook works but has no "Visual tests" tab.
+
+1. Connect to the private network (Tailscale) and set the environment variable `FPM_NPM_TOKEN`.
+
+2. Add this line to `~/.npmrc`, exactly as it is. pnpm ignores tokens in the `.npmrc` of a project:
+
+   ```ini
+   //forgejo.schoenwald.dev/api/packages/fpm/npm/:_authToken=${FPM_NPM_TOKEN}
+   ```
+
+3. Install the addon and its browser:
+
+   ```bash
+   pnpm visual-tests:install
+   ```
+
+#### Update the addon
+
+```bash
+pnpm visual-tests:update
+```
+
+This installs the latest addon and the latest `playwright-core`, with its browser. Run the visual tests afterwards: a new browser can draw stories slightly differently, and the addon supports only certain Storybook versions. Then commit `package.json` and `pnpm-lock.yaml` from `.storybook/visual-tests/`, and any new baselines. Dependabot does not update this package.
 
 ## Content migration (Contentful → Payload)
 

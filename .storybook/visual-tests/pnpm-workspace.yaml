@@ -1,0 +1,8 @@
+# Makes this folder its own project, so `pnpm install` in the repo root skips it.
+# The addon uses the Storybook of the repo root, a second copy would break it.
+autoInstallPeers: false
+peerDependencyRules:
+  ignoreMissing:
+    - storybook
+minimumReleaseAgeExclude:
+  - '@fpm/*'

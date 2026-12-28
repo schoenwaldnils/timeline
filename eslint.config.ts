@@ -9,6 +9,7 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import storybook from 'eslint-plugin-storybook'
 import type { Options as PrettierOptions } from 'prettier'
 import tseslint from 'typescript-eslint'
 
@@ -30,6 +31,7 @@ export default defineConfig([
     '**/*.mjs',
     '**/*.mts',
     '.next/**',
+    'storybook-static/**',
     '*.d.ts',
     // '**/*.generated.ts',
     '.next',
@@ -101,6 +103,7 @@ export default defineConfig([
       'jsx-a11y/anchor-has-content': 'off',
     },
   },
+  storybook.configs['flat/recommended'],
   // Prettier last so it disables conflicting formatting rules from the configs
   // above and lets `.prettierrc` (e.g. `semi: false`) win.
   eslintPluginPrettierRecommended,

@@ -40,6 +40,8 @@
     "**/*.tsx",
     "**/*.mts",
     "**/*.cts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
     ".next/types/**/*.ts",
     "redirects.js",
     "next-env.d.ts",

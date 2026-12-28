@@ -5,12 +5,14 @@ export default {
   component: Timespan,
 }
 
-export const timespan = () => (
+// The content is positioned absolutely, so the container needs a height of its own.
+export const Default = () => (
   <div
     style={{
       display: 'flex',
       flexDirection: 'column',
       gap: '0.25rem',
+      height: '6rem',
     }}
   >
     <Timespan
