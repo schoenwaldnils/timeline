@@ -1,5 +1,7 @@
 import type { CollectionConfig, RelationshipFieldManyValidation } from 'payload'
 
+import { revalidateAfterChange, revalidateAfterDelete } from '@/collections/hooks/revalidateContent'
+
 import { ongoingField } from './fields/ongoing'
 import { temporalRelationsField } from './fields/temporalRelations'
 import { validateEndYear, validateStartYear } from './fields/years'
@@ -53,9 +55,9 @@ export const configPerson: CollectionConfig<'person'> = {
   disableBulkDelete: true,
   hooks: {
     beforeChange: [validateTemporalOrder],
-    afterChange: [algoliaAfterChange],
+    afterChange: [algoliaAfterChange, revalidateAfterChange],
     beforeDelete: [removeRelationsToEntry],
-    afterDelete: [algoliaAfterDelete],
+    afterDelete: [algoliaAfterDelete, revalidateAfterDelete],
   },
   fields: [
     {

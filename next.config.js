@@ -52,6 +52,8 @@ export default withPayload(
     // Expose the search-only Algolia credentials to the browser InstantSearch
     // client, reusing the server-side env vars (the search key is public-safe).
     env: {
+      // Separates the cached content of each build, see `src/lib/contentCache.ts`.
+      CONTENT_CACHE_BUILD: String(Date.now()),
       NEXT_PUBLIC_ALGOLIA_APP_ID: process.env.ALGOLIA_APPLICATION_ID ?? '',
       NEXT_PUBLIC_ALGOLIA_SEARCH_KEY: process.env.ALGOLIA_API_KEY ?? '',
     },
