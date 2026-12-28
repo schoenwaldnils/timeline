@@ -1,3 +1,8 @@
+/* Also used by the sequence, which keeps this much space free for the open sidebar. */
+:root {
+  --Sidebar-width: 20rem;
+}
+
 *,
 *::before,
 *::after {
