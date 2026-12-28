@@ -35,7 +35,7 @@ Describes a **Person** or **Time** that has not ended. It is always stated expli
 _Avoid_: Still active, open-ended
 
 **Approximate year**:
-A year known only within a range of uncertainty. It is represented by the middle of that range and marked with "\~".
+A year known only within a range of uncertainty. It is represented by the middle of that range and marked as approximate.
 _Avoid_: Blurry year, fuzzy year
 
 ### Order in time

@@ -45,7 +45,7 @@
   outline: 2px solid var(--Entry-outlineColor);
 }
 
-/* An unknown start or end fades out. The padding keeps the label on the solid part. */
+/* An unknown or approximate start or end fades out. The padding keeps the label on the solid part. */
 .Entry__fadeStart {
   --Entry-fadeStart: var(--Entry-fade);
 
