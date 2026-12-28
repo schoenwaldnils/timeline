@@ -2,11 +2,10 @@ import { revalidateTag } from 'next/cache'
 import { after } from 'next/server'
 import type { CollectionAfterChangeHook, CollectionBeforeDeleteHook, PayloadRequest } from 'payload'
 
-import { sidebarCacheTag } from '@/lib/sidebarCache'
+import { sidebarCacheTag, sidebarEntryTypes } from '@/lib/sidebarCache'
 import type { Event, Media, Person, Time } from '@/payload-types'
 import { type EntryKey, type EntryType, toEntryKey, toSequenceEntry } from '@/utils/sequence'
 
-const ENTRY_TYPES = ['person', 'time', 'event'] as const
 type Entry = Event | Person | Time
 
 const outgoingSidebarKeys = (type: EntryType, doc: Entry): EntryKey[] => [
@@ -27,7 +26,7 @@ const findReferencingSidebars = async (
   const temporalTarget = {
     'temporalRelations.target': { equals: { relationTo: type, value: id } },
   }
-  for (const collection of ENTRY_TYPES) {
+  for (const collection of sidebarEntryTypes) {
     const { docs } = await req.payload.find({
       collection,
       req,
@@ -51,9 +50,9 @@ const revalidateSidebars = (keys: EntryKey[]) => {
 
   try {
     after(() => {
-      // Expire the entries after Payload's transaction has finished.
+      // Mark the data and prerendered responses stale after Payload commits.
       for (const key of new Set(keys)) {
-        revalidateTag(sidebarCacheTag(key), { expire: 0 })
+        revalidateTag(sidebarCacheTag(key), 'max')
       }
     })
   } catch (error) {

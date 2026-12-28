@@ -34,7 +34,13 @@ test('sequence page (de) has no a11y violations', async ({ page }) => {
 test('sequence page (de) has no a11y violations with a selected entry', async ({ page }) => {
   await page.goto('/de/sequence')
   const entry = entriesOf(page).first()
+  const response = page.waitForResponse((response) =>
+    /\/api\/sidebar\/de\/(person|time|event)\/\d+$/.test(response.url()),
+  )
   await entry.click()
+  const sidebarResponse = await response
+  expect(sidebarResponse.request().method()).toBe('GET')
+  expect(sidebarResponse.ok()).toBe(true)
   await expect(entry).toHaveAttribute('aria-current', 'true')
   await expect(page.getByRole('dialog').getByRole('heading').first()).toBeInViewport({ ratio: 1 })
 

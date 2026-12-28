@@ -10,5 +10,5 @@ const isaac: Person = {
   parents: [{ id: '2', name: 'Abraham', gender: 'male' }],
 }
 
-/** Replaces the server action, which would load Payload into the browser. */
-export const fetchContentData = () => Promise.resolve(isaac)
+/** Replaces the sidebar request in stories that run without a server. */
+export const fetchSidebarContent = () => Promise.resolve(isaac)
