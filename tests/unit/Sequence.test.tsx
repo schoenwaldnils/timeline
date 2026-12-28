@@ -105,9 +105,14 @@ describe('entry label', () => {
     })
   })
 
-  it('shows the rounded middle of an approximate year', () => {
+  it('fades out and shows the rounded middle of an approximate year', () => {
     const entry = createEntry('person', '1', { start: year(-800, -760), end: year(-705, -700) })
-    expect(getEntryLabel(entry)).toMatchObject({ start: '~-780', end: '~-702' })
+    expect(getEntryLabel(entry)).toMatchObject({
+      start: '-780',
+      end: '-702',
+      fadesStart: true,
+      fadesEnd: true,
+    })
   })
 
   it('shows an arrow for an ongoing entry', () => {

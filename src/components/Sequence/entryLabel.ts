@@ -28,10 +28,12 @@ export type EntryLabel = {
 }
 
 const isApproximate = ({ min, max }: YearRange) => min !== max
+/** Unknown or approximate. */
+const isUncertain = (range: YearRange | undefined) => !range || isApproximate(range)
 const middleOf = ({ min, max }: YearRange) => Math.round((min + max) / 2)
 
-const yearLabel = (range: YearRange | undefined) =>
-  range ? `${isApproximate(range) ? '~' : ''}${middleOf(range)}` : ''
+/** The fade marks an approximate year, so the text does not have to. */
+const yearLabel = (range: YearRange | undefined) => (range ? `${middleOf(range)}` : '')
 
 const endLabel = ({ type, end, ongoing }: SequenceEntry) => {
   if (ongoing) return '→'
@@ -42,8 +44,8 @@ export const getEntryLabel = (entry: SequenceEntry): EntryLabel => ({
   start: yearLabel(entry.start),
   name: entry.name,
   end: endLabel(entry),
-  fadesStart: !entry.start,
-  fadesEnd: !entry.end && !entry.ongoing,
+  fadesStart: isUncertain(entry.start),
+  fadesEnd: !entry.ongoing && isUncertain(entry.end),
 })
 
 type Translate = (key: string) => string
@@ -58,7 +60,7 @@ const spokenYear = (range: YearRange, t: Translate) => {
   return isApproximate(range) ? `${t('approx')} ${text}` : text
 }
 
-/** The label in words, because symbols such as "~", "-" and "→" are not read out reliably. */
+/** The label in words, because symbols such as "-" and "→" are not read out reliably, nor is the fade. */
 export const getAccessibleName = (
   { type, name, start, end, ongoing }: SequenceEntry,
   t: Translate,

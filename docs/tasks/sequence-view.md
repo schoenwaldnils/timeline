@@ -56,10 +56,10 @@ Items 1 and 2 normally occur only if data bypassed the admin. One exception: the
 - "One below the other" means "overlaps, or the order is unknown".
 - Two bands: times on top, events and persons mixed below. Each band fills the first free row from left to right.
 - An entry is at least as wide as its label: start year, name, end year. Events show one year. An event is wider than its label only if it overlaps several entries that follow each other within its year.
-- BCE years keep the minus sign. Approximate years get a "\~" and use the middle of their range, as in the sidebar: `~-780`.
+- BCE years keep the minus sign. Approximate years use the middle of their range, as in the sidebar. The fade marks them, so they get no "\~".
 - Ongoing entries run to the right end and show "→".
 - To the right of the last entries there is always free space as wide as the sidebar, so they can be scrolled into view while it is open. The Timeline has such space too, because its scale runs to the year 2400. (Added on 2026-12-28.)
-- An unknown start or end fades out on that side. The label stays on the solid part.
+- An unknown or approximate start or end fades out on that side. The label stays on the solid part.
 - With "after" only, an entry sits directly right of its target; with "before" only, directly left of it; with "while", it starts in line with it.
 - If a relation and an approximate year disagree, the relation decides the order.
 - A relation that cannot be satisfied is ignored. The page never fails because of it.
