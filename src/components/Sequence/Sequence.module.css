@@ -18,7 +18,7 @@
 }
 
 /* sm */
-@media (min-width: 481px) {
+@media (--viewport-sm) {
   .Sequence {
     --Sequence-padding: 24px;
   }

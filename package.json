@@ -54,6 +54,7 @@
   },
   "license": "ISC",
   "dependencies": {
+    "@csstools/postcss-global-data": "^4.0.0",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
     "@formatjs/intl-localematcher": "^0.10.3",

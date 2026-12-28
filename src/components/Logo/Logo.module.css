@@ -12,7 +12,7 @@
 }
 
 /* sm */
-@media (min-width: 481px) {
+@media (--viewport-sm) {
   .Logo_svg__icon {
     display: none;
   }
