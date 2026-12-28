@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidateSidebarAfterChange } from '@/collections/hooks/revalidateSidebar'
+
 import { ongoingField } from './fields/ongoing'
 import { temporalRelationsField } from './fields/temporalRelations'
 import { validateEndYear, validateStartYear } from './fields/years'
@@ -26,7 +28,7 @@ export const configTime: CollectionConfig<'time'> = {
   disableBulkDelete: true,
   hooks: {
     beforeChange: [validateTemporalOrder],
-    afterChange: [algoliaAfterChange],
+    afterChange: [algoliaAfterChange, revalidateSidebarAfterChange],
     beforeDelete: [removeRelationsToEntry],
     afterDelete: [algoliaAfterDelete],
   },
