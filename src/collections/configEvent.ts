@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidateSidebarAfterChange } from '@/collections/hooks/revalidateSidebar'
+
 import { temporalRelationsField } from './fields/temporalRelations'
 import { algoliaAfterChange, algoliaAfterDelete } from './hooks/algolia'
 import { removeRelationsToEntry } from './hooks/removeRelationsToEntry'
@@ -24,7 +26,7 @@ export const configEvent: CollectionConfig<'event'> = {
   disableBulkDelete: true,
   hooks: {
     beforeChange: [validateTemporalOrder],
-    afterChange: [algoliaAfterChange],
+    afterChange: [algoliaAfterChange, revalidateSidebarAfterChange],
     beforeDelete: [removeRelationsToEntry],
     afterDelete: [algoliaAfterDelete],
   },
