@@ -1,6 +1,9 @@
 import type { CollectionConfig } from 'payload'
 
+import { temporalRelationsField } from './fields/temporalRelations'
 import { algoliaAfterChange, algoliaAfterDelete } from './hooks/algolia'
+import { removeRelationsToEntry } from './hooks/removeRelationsToEntry'
+import { validateTemporalOrder } from './hooks/validateTemporalOrder'
 
 export const configEvent: CollectionConfig<'event'> = {
   slug: 'event',
@@ -16,8 +19,13 @@ export const configEvent: CollectionConfig<'event'> = {
   access: {
     read: () => true,
   },
+  // Several entries at once could contradict each other in ways a single check cannot see.
+  disableBulkEdit: true,
+  disableBulkDelete: true,
   hooks: {
+    beforeChange: [validateTemporalOrder],
     afterChange: [algoliaAfterChange],
+    beforeDelete: [removeRelationsToEntry],
     afterDelete: [algoliaAfterDelete],
   },
   fields: [
@@ -33,11 +41,11 @@ export const configEvent: CollectionConfig<'event'> = {
     {
       name: 'year',
       type: 'number',
-      required: true,
       admin: {
-        description: 'Year when the event occurred (negative for BCE)',
+        description: 'Year when the event occurred (negative for BCE). Leave empty if unknown.',
       },
     },
+    temporalRelationsField('event'),
     {
       name: 'image',
       type: 'relationship',

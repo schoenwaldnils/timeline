@@ -1,0 +1,118 @@
+/* The --Entry-* sizes come from entryLabel.ts, which also measures the label with them. */
+.Entry {
+  composes: Button from '../Button/Button.module.css';
+
+  --Entry-fill: var(--Entry-color);
+  --Entry-outlineColor: transparent;
+
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--Entry-gap);
+  height: 24px;
+  padding: 0 var(--Entry-padding);
+  font-size: var(--Entry-fontSize);
+  white-space: nowrap;
+  color: var(--Timespan-color);
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--Entry-fill) var(--Entry-fadeStart, 0px),
+    var(--Entry-fill) calc(100% - var(--Entry-fadeEnd, 0px)),
+    transparent
+  );
+  border-radius: 2px;
+}
+
+.Entry__person {
+  --Entry-color: var(--Timespan-backgroundColor--person);
+}
+
+.Entry__time {
+  --Entry-color: var(--Timespan-backgroundColor--time);
+}
+
+.Entry__event {
+  --Entry-color: var(--Event-backgroundColor);
+
+  color: var(--Event-color);
+}
+
+/* `:focus` is listed to replace the global focus outline, which would stay after a click. */
+.Entry,
+.Entry:focus {
+  outline: 2px solid var(--Entry-outlineColor);
+}
+
+/* An unknown start or end fades out. The padding keeps the label on the solid part. */
+.Entry__fadeStart {
+  --Entry-fadeStart: var(--Entry-fade);
+
+  padding-left: calc(var(--Entry-fade) + var(--Entry-padding));
+}
+
+.Entry__fadeEnd {
+  --Entry-fadeEnd: var(--Entry-fade);
+
+  padding-right: calc(var(--Entry-fade) + var(--Entry-padding));
+}
+
+/* Only the fill is dimmed. Opacity would make the text unreadable. */
+.Entry__dimmed {
+  --Entry-fill: color-mix(in srgb, var(--Entry-color) 24%, var(--body-backgroundColor));
+
+  color: var(--body-textColor);
+}
+
+/* The inner line has the contrast the outline colours lack, and its width tells both states apart. */
+.Entry__related {
+  --Entry-outlineColor: var(--orange);
+
+  box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+.Entry__selected {
+  --Entry-outlineColor: var(--red);
+
+  box-shadow: inset 0 0 0 2px currentcolor;
+}
+
+/* The outline has nearly the colour of an event, so a line in the page colour sets it apart. */
+.Entry:focus-visible {
+  --Entry-outlineColor: var(--body-textColor);
+
+  box-shadow: inset 0 0 0 2px var(--body-backgroundColor);
+}
+
+/* Only for screen readers. The visible label is hidden from them because of its symbols. */
+.Entry_spokenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Ends before the end year, so the sticky label cannot slide over it. */
+.Entry_track {
+  display: flex;
+  flex: 1;
+}
+
+.Entry_label {
+  position: sticky;
+  left: var(--Entry-padding);
+  display: flex;
+  gap: var(--Entry-gap);
+}
+
+.Entry_year {
+  opacity: 0.75;
+}
+
+/* Less than the full text colour would not be readable on these fills. */
+.Entry__dimmed .Entry_year,
+:global(.dark) .Entry_year {
+  opacity: 1;
+}

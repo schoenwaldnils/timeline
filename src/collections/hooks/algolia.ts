@@ -46,7 +46,7 @@ export const toAlgoliaRecord = (
   }
 
   if (collection === 'event' && 'year' in en) {
-    record.year = en.year
+    record.year = en.year ?? undefined
     // `wolLink` is non-localized, so both locale fields share the same value.
     record.wolLink_en = en.wolLink ?? undefined
     record.wolLink_de = en.wolLink ?? undefined

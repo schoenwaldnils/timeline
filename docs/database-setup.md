@@ -52,11 +52,16 @@ pnpm migrate:status          # inspect which migrations have run
 pnpm migrate                 # apply pending migrations
 ```
 
-The deploy applies pending migrations automatically (Vercel build command runs
-`payload migrate` before `next build`).
+The deploy applies pending migrations automatically (Vercel build command runs `payload migrate` before `next build`). Preview builds run it too. According to the maintainer (2026-12-27), Neon creates a separate database branch for each preview, so a preview does not change the live database.
+
+The live version keeps running on the migrated database until the new build is live. A migration must therefore not remove anything the previous version still reads. Drop such columns in a later deployment.
 
 > **Pooled vs unpooled:** runtime uses the Neon **pooled** `POSTGRES_URL`. The
 > Vercel build command runs `payload migrate` with `POSTGRES_URL` overridden to
 > `POSTGRES_URL_NON_POOLING`, and `pg_dump`/`pg_restore` likewise use the
 > unpooled/direct URL — pgBouncer transaction pooling breaks DDL transactions and
 > large restores.
+
+### Open follow-up: `person.still_active`
+
+The migration `20261227_213318_temporal_relations` copies `person.still_active` to `person.ongoing` and leaves the old column in place. After that release is live, a separate deployment should drop it. Write that migration by hand: `migrate:create` does not see the column, because the config no longer contains it.

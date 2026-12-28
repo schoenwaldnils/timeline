@@ -25,7 +25,7 @@ export const fetchTimelineData = async (locale: Locale): Promise<TimelineQueryDa
         startBlurriness: true,
         endYear: true,
         endBlurriness: true,
-        stillActive: true,
+        ongoing: true,
       },
     }),
     payload.find({
@@ -35,7 +35,7 @@ export const fetchTimelineData = async (locale: Locale): Promise<TimelineQueryDa
       limit: 1000,
       where: { startYear: { exists: true } },
       sort: ['startYear', 'name'],
-      select: { name: true, startYear: true, endYear: true },
+      select: { name: true, startYear: true, endYear: true, ongoing: true },
     }),
     payload.find({
       collection: 'event',

@@ -206,13 +206,15 @@ const main = async () => {
 
     let createdId: number
     if (type === 'time') {
+      const endYear = at<number>(f.endYear, defaultLocale) ?? null
       const created = await payload.create({
         collection: 'time',
         locale: 'en',
         data: {
           name: nameEn,
-          startYear: at<number>(f.startYear, defaultLocale) ?? 0,
-          endYear: at<number>(f.endYear, defaultLocale) ?? null,
+          startYear: at<number>(f.startYear, defaultLocale) ?? null,
+          endYear,
+          ongoing: endYear === null,
           ...shared,
         },
       })
@@ -230,7 +232,7 @@ const main = async () => {
         locale: 'en',
         data: {
           name: nameEn,
-          year: at<number>(f.year, defaultLocale) ?? 0,
+          year: at<number>(f.year, defaultLocale) ?? null,
           ...shared,
         },
       })
@@ -253,7 +255,7 @@ const main = async () => {
           endYear: at<number>(f.endYear, defaultLocale) ?? null,
           startBlurriness: at<number>(f.startBlurriness, defaultLocale) ?? null,
           endBlurriness: at<number>(f.endBlurriness, defaultLocale) ?? null,
-          stillActive: at<boolean>(f.stillActive, defaultLocale) ?? false,
+          ongoing: at<boolean>(f.stillActive, defaultLocale) ?? false,
           ...shared,
         },
       })

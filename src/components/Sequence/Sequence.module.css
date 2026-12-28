@@ -1,0 +1,25 @@
+.Sequence {
+  --Sequence-padding: 16px;
+
+  display: grid;
+  gap: 32px;
+  width: max-content;
+  padding: var(--Sequence-padding);
+
+  /* Lets the last entries scroll out from under the open sidebar. */
+  padding-right: calc(var(--Sequence-padding) + var(--Sidebar-width));
+
+  /* Keeps the last rows clear of the fixed theme switch. */
+  padding-bottom: 96px;
+}
+
+.Sequence_band {
+  position: relative;
+}
+
+/* sm */
+@media (min-width: 481px) {
+  .Sequence {
+    --Sequence-padding: 24px;
+  }
+}

@@ -2,61 +2,99 @@ import './BeforeDashboard.scss'
 
 import { Banner } from '@payloadcms/ui/elements/Banner'
 import Link from 'next/link'
+import type { Payload, ServerProps } from 'payload'
+import { formatAdminURL } from 'payload/shared'
 
-const baseClass = 'before-dashboard'
+import { loadSequenceEntries } from '@/lib/sequenceEntries'
+import { createSequenceReport, type SequenceReport } from '@/lib/sequenceReport'
+import type { SequenceEntry } from '@/utils/sequence'
 
-export const BeforeDashboard = () => {
+const UNNAMED = 'Unnamed entry'
+
+const listNames = (entries: SequenceEntry[]): string =>
+  entries.map(({ key, name }) => `"${name || UNNAMED}" (${key})`).join(', ')
+
+/** Both can only occur if data bypassed the admin, so they are worth a look at the server, too. */
+const logProblems = ({ logger }: Payload, { contradictions, missingTargets }: SequenceReport) => {
+  contradictions.forEach(({ text, entries }) => {
+    logger.warn(`Contradiction in temporal relations: ${text} Entries: ${listNames(entries)}`)
+  })
+  if (missingTargets.length > 0) {
+    logger.warn(`Temporal relations without a target: ${listNames(missingTargets)}`)
+  }
+}
+
+type EntryLinksProps = { adminRoute: string; entries: SequenceEntry[] }
+
+const EntryLinks = ({ adminRoute, entries }: EntryLinksProps) => (
+  <ul className="BeforeDashboard-entries">
+    {entries.map(({ id, key, name, type }) => (
+      <li key={key}>
+        <Link href={formatAdminURL({ adminRoute, path: `/collections/${type}/${id}` })}>
+          {name || UNNAMED}
+        </Link>
+      </li>
+    ))}
+  </ul>
+)
+
+/** Shows editors which temporal relations need attention. */
+export const BeforeDashboard = async ({ locale, payload }: ServerProps) => {
+  const entries = await loadSequenceEntries({ payload, locale: locale?.code })
+  const report = createSequenceReport(entries)
+  const { contradictions, missingTargets, hidden } = report
+  const adminRoute = payload.config.routes.admin
+
+  logProblems(payload, report)
+
+  const hasProblems = contradictions.length + missingTargets.length + hidden.length > 0
+
   return (
-    <div className={baseClass}>
-      <Banner className={`${baseClass}__banner`} type="success">
-        <h4>Welcome to your dashboard!</h4>
-      </Banner>
-      Here&apos;s what to do next:
-      <ul className={`${baseClass}__instructions`}>
-        <li>
-          <Link href="/">visit your website</Link>
-          {' to see the current state.'}
-        </li>
-        <li>
-          {'Modify your '}
-          <a
-            href="https://payloadcms.com/docs/configuration/collections"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            collections
-          </a>
-          {' and add more '}
-          <a
-            href="https://payloadcms.com/docs/fields/overview"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            fields
-          </a>
-          {' as needed. If you are new to Payload, we also recommend you check out the '}
-          <a
-            href="https://payloadcms.com/docs/getting-started/what-is-payload"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Getting Started
-          </a>
-          {' docs.'}
-        </li>
-        <li>
-          Commit and push your changes to the repository to trigger a redeployment of your project.
-        </li>
-      </ul>
-      {'Pro Tip: This block is a '}
-      <a
-        href="https://payloadcms.com/docs/custom-components/overview"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        custom component
-      </a>
-      , you can remove it at any time by updating your <strong>payload.config</strong>.
-    </div>
+    <section aria-labelledby="before-dashboard-title" className="BeforeDashboard">
+      <h2 className="BeforeDashboard-title" id="before-dashboard-title">
+        Temporal relations
+      </h2>
+
+      {!hasProblems && (
+        <Banner className="BeforeDashboard-banner" type="success">
+          Nothing to fix. All temporal relations fit together.
+        </Banner>
+      )}
+
+      {contradictions.length > 0 && (
+        <Banner className="BeforeDashboard-banner" type="error">
+          <h3 className="BeforeDashboard-heading">Contradictions</h3>
+          <p className="BeforeDashboard-hint">These statements cannot all be true together.</p>
+          <ul className="BeforeDashboard-contradictions">
+            {contradictions.map(({ text, entries: involved }) => (
+              <li key={involved.map(({ key }) => key).join()}>
+                {text}
+                <EntryLinks adminRoute={adminRoute} entries={involved} />
+              </li>
+            ))}
+          </ul>
+        </Banner>
+      )}
+
+      {missingTargets.length > 0 && (
+        <Banner className="BeforeDashboard-banner" type="warning">
+          <h3 className="BeforeDashboard-heading">Relations without a target</h3>
+          <p className="BeforeDashboard-hint">
+            The other entry no longer exists. Choose a new one or remove the relation.
+          </p>
+          <EntryLinks adminRoute={adminRoute} entries={missingTargets} />
+        </Banner>
+      )}
+
+      {hidden.length > 0 && (
+        <Banner className="BeforeDashboard-banner">
+          <h3 className="BeforeDashboard-heading">Hidden in the Sequence</h3>
+          <p className="BeforeDashboard-hint">
+            These entries have relations, but none of them leads to an entry with a year.
+          </p>
+          <EntryLinks adminRoute={adminRoute} entries={hidden} />
+        </Banner>
+      )}
+    </section>
   )
 }

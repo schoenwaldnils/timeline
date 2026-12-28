@@ -16,6 +16,7 @@
     "lint-fix": "pnpm lint:ts-fix && pnpm lint:md-fix",
     "test:types": "tsc --noEmit",
     "test:int": "vitest run --config ./vitest.config.mts",
+    "test:db": "vitest run --config ./vitest.db.config.mts",
     "test:e2e": "playwright test",
     "test": "pnpm test:types && pnpm test:int && pnpm test:e2e && pnpm lint",
     "generate:importmap": "payload generate:importmap",

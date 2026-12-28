@@ -1,19 +1,15 @@
 import { YEARS_AFTER_ZERO, YEARS_BEFORE_ZERO } from '@/data/constants'
 
 interface Props {
-  startYear: number
-  startBlurriness?: number
-  endYear?: number
-  endBlurriness?: number
-  stillActive?: boolean
-  type?: 'person' | 'time'
+  startYear?: number | null
+  endYear?: number | null
+  ongoing?: boolean | null
 }
 
 export const calcTimes = ({
   startYear,
   endYear,
-  stillActive,
-  type,
+  ongoing,
 }: Props):
   | {
       pixelStart: number
@@ -25,15 +21,11 @@ export const calcTimes = ({
       pixelStart: number
     }
   | null => {
-  let correctedEndYear = endYear
+  const correctedEndYear = ongoing ? YEARS_AFTER_ZERO : endYear
   let pixelStart: number
   let pixelEnd: number
 
-  if ((type === 'person' && stillActive) || (type === 'time' && (!endYear || endYear === 0))) {
-    correctedEndYear = YEARS_AFTER_ZERO
-  }
-
-  if (!startYear) {
+  if (startYear == null) {
     return null
   }
 
@@ -43,7 +35,7 @@ export const calcTimes = ({
     pixelStart -= 1
   }
 
-  if (!correctedEndYear) {
+  if (correctedEndYear == null) {
     return {
       pixelStart,
     }

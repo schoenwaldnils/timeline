@@ -1,7 +1,7 @@
 import arraySort from 'array-sort'
 
 import { TimelineEvent } from '@/@types/TimelineEvent'
-import { Timespan } from '@/@types/Timespan'
+import { Timespan, TimespanSource } from '@/@types/Timespan'
 import { Store } from '@/hooks/useStore'
 import type {
   Event as PayloadEvent,
@@ -15,18 +15,19 @@ import { positionTimes } from './positionTimes'
 import { updateEventProps } from './updateEventProps'
 import { updateTimeProps } from './updateTimeProps'
 
-const showInTimeline = ({ pixelStart, pixelEnd }: Timespan) => {
-  if (pixelStart && pixelEnd) return true
-  return false
-}
+type ScaledTimespan = Omit<Timespan, 'rowIndex'>
+
+const showInTimeline = (
+  timespan: TimespanSource & Partial<ScaledTimespan>,
+): timespan is ScaledTimespan => timespan.pixelStart != null && timespan.pixelEnd != null
 
 // The timeline query selects only the fields below, so the documents are
 // narrowed accordingly (Payload's `select` narrows the returned type too).
 export type TimelinePerson = Pick<
   PayloadPerson,
-  'id' | 'name' | 'startYear' | 'startBlurriness' | 'endYear' | 'endBlurriness' | 'stillActive'
+  'id' | 'name' | 'startYear' | 'startBlurriness' | 'endYear' | 'endBlurriness' | 'ongoing'
 >
-export type TimelineTime = Pick<PayloadTime, 'id' | 'name' | 'startYear' | 'endYear'>
+export type TimelineTime = Pick<PayloadTime, 'id' | 'name' | 'startYear' | 'endYear' | 'ongoing'>
 export type TimelineEventDoc = Pick<PayloadEvent, 'id' | 'name' | 'year'>
 
 export type TimelineQueryData = {
@@ -55,20 +56,28 @@ export const formatTimelineData = (
   const formatedTimespans = [
     ...persons.map((e) =>
       updateTimeProps({
-        ...e,
         type: 'person',
         id: String(e.id),
-      } as unknown as Timespan),
+        name: e.name,
+        startYear: e.startYear ?? undefined,
+        startBlurriness: e.startBlurriness ?? undefined,
+        endYear: e.endYear ?? undefined,
+        endBlurriness: e.endBlurriness ?? undefined,
+        ongoing: e.ongoing ?? undefined,
+      }),
     ),
     ...times.map((e) =>
       updateTimeProps({
-        ...e,
         type: 'time',
         id: String(e.id),
-      } as unknown as Timespan),
+        name: e.name,
+        startYear: e.startYear ?? undefined,
+        endYear: e.endYear ?? undefined,
+        ongoing: e.ongoing ?? undefined,
+      }),
     ),
   ]
-  const filteredTimespans = formatedTimespans.filter((t) => showInTimeline(t))
+  const filteredTimespans = formatedTimespans.filter(showInTimeline)
   const sortetTimespans = arraySort(filteredTimespans, 'startYear')
   const scaledTimespans = scaleNumbers(sortetTimespans, scale, [
     'pixelStart',
@@ -79,20 +88,19 @@ export const formatTimelineData = (
   ])
 
   // EVENTS
-  const events = (showEvents && data.events) || []
+  const events = ((showEvents && data.events) || []).filter((e) => e.year != null)
   const formatedEvents = events.map((e) => updateEventProps(formatEvent(e)))
 
-  const indexedEvents = formatedEvents
-    .filter((e) => e?.year)
-    .map(
-      (e, key) =>
-        ({
-          ...e,
-          type: 'event',
-          zIndex: formatedEvents.length - key,
-          pixelStart: scaleNumber(e.year, scale),
-        }) as TimelineEvent,
-    )
+  // `year` holds the pixel position from here on, so 0 is a valid value.
+  const indexedEvents = formatedEvents.map(
+    (e, key) =>
+      ({
+        ...e,
+        type: 'event',
+        zIndex: formatedEvents.length - key,
+        pixelStart: scaleNumber(Number(e.year), scale),
+      }) as TimelineEvent,
+  )
 
   const { rows, positionedTimes, positionedEvents } = positionTimes(scaledTimespans, indexedEvents)
 

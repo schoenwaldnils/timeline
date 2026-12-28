@@ -190,62 +190,43 @@ export interface Event {
    */
   name: string;
   /**
-   * Year when the event occurred (negative for BCE)
+   * Year when the event occurred (negative for BCE). Leave empty if unknown.
    */
-  year: number;
+  year?: number | null;
+  /**
+   * Places this entry before, while or after another one. Useful when years are unknown.
+   */
+  temporalRelations?:
+    | {
+        /**
+         * This entry is …
+         */
+        relation: 'before' | 'while' | 'after';
+        /**
+         * … this other entry
+         */
+        target:
+          | {
+              relationTo: 'person';
+              value: number | Person;
+            }
+          | {
+              relationTo: 'time';
+              value: number | Time;
+            }
+          | {
+              relationTo: 'event';
+              value: number | Event;
+            };
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Associated image for the event
    */
   image?: (number | null) | Media;
   /**
    * Rich text content about the event
-   */
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * External reference link (e.g., to Watchtower Online Library)
-   */
-  wolLink?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "time".
- */
-export interface Time {
-  id: number;
-  /**
-   * Name of the time period
-   */
-  name: string;
-  /**
-   * Start year of the time period (negative for BCE)
-   */
-  startYear: number;
-  /**
-   * End year of the time period (negative for BCE). Optional — open-ended periods (e.g. covenants) have no end.
-   */
-  endYear?: number | null;
-  /**
-   * Associated image for the time period
-   */
-  image?: (number | null) | Media;
-  /**
-   * Rich text content about the time period
    */
   content?: {
     root: {
@@ -284,15 +265,15 @@ export interface Person {
    */
   gender: 'male' | 'female';
   /**
-   * Whether the person is still active/alive
+   * Has not ended yet. Leave the end year empty.
    */
-  stillActive?: boolean | null;
+  ongoing?: boolean | null;
   /**
    * Year the person was born (negative for BCE)
    */
   startYear?: number | null;
   /**
-   * Year the person died (negative for BCE)
+   * Year the person died (negative for BCE). Leave empty if unknown.
    */
   endYear?: number | null;
   /**
@@ -311,6 +292,34 @@ export interface Person {
    * Children relationships
    */
   children?: (number | Person)[] | null;
+  /**
+   * Places this entry before, while or after another one. Useful when years are unknown.
+   */
+  temporalRelations?:
+    | {
+        /**
+         * This entry is …
+         */
+        relation: 'before' | 'while' | 'after';
+        /**
+         * … this other entry
+         */
+        target:
+          | {
+              relationTo: 'person';
+              value: number | Person;
+            }
+          | {
+              relationTo: 'time';
+              value: number | Time;
+            }
+          | {
+              relationTo: 'event';
+              value: number | Event;
+            };
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Associated image
    */
@@ -335,6 +344,85 @@ export interface Person {
   } | null;
   /**
    * External reference link (Watchtower Online Library)
+   */
+  wolLink?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "time".
+ */
+export interface Time {
+  id: number;
+  /**
+   * Name of the time period
+   */
+  name: string;
+  /**
+   * Start year of the time period (negative for BCE). Leave empty if unknown.
+   */
+  startYear?: number | null;
+  /**
+   * End year of the time period (negative for BCE). Leave empty if unknown.
+   */
+  endYear?: number | null;
+  /**
+   * Has not ended yet. Leave the end year empty.
+   */
+  ongoing?: boolean | null;
+  /**
+   * Places this entry before, while or after another one. Useful when years are unknown.
+   */
+  temporalRelations?:
+    | {
+        /**
+         * This entry is …
+         */
+        relation: 'before' | 'while' | 'after';
+        /**
+         * … this other entry
+         */
+        target:
+          | {
+              relationTo: 'person';
+              value: number | Person;
+            }
+          | {
+              relationTo: 'time';
+              value: number | Time;
+            }
+          | {
+              relationTo: 'event';
+              value: number | Event;
+            };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Associated image for the time period
+   */
+  image?: (number | null) | Media;
+  /**
+   * Rich text content about the time period
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * External reference link (e.g., to Watchtower Online Library)
    */
   wolLink?: string | null;
   updatedAt: string;
@@ -521,6 +609,13 @@ export interface MediaSelect<T extends boolean = true> {
 export interface EventSelect<T extends boolean = true> {
   name?: T;
   year?: T;
+  temporalRelations?:
+    | T
+    | {
+        relation?: T;
+        target?: T;
+        id?: T;
+      };
   image?: T;
   content?: T;
   wolLink?: T;
@@ -535,6 +630,14 @@ export interface TimeSelect<T extends boolean = true> {
   name?: T;
   startYear?: T;
   endYear?: T;
+  ongoing?: T;
+  temporalRelations?:
+    | T
+    | {
+        relation?: T;
+        target?: T;
+        id?: T;
+      };
   image?: T;
   content?: T;
   wolLink?: T;
@@ -548,13 +651,20 @@ export interface TimeSelect<T extends boolean = true> {
 export interface PersonSelect<T extends boolean = true> {
   name?: T;
   gender?: T;
-  stillActive?: T;
+  ongoing?: T;
   startYear?: T;
   endYear?: T;
   startBlurriness?: T;
   endBlurriness?: T;
   spouse?: T;
   children?: T;
+  temporalRelations?:
+    | T
+    | {
+        relation?: T;
+        target?: T;
+        id?: T;
+      };
   image?: T;
   content?: T;
   wolLink?: T;

@@ -1,26 +1,11 @@
-import type {
-  CollectionConfig,
-  NumberFieldSingleValidation,
-  RelationshipFieldManyValidation,
-} from 'payload'
+import type { CollectionConfig, RelationshipFieldManyValidation } from 'payload'
 
+import { ongoingField } from './fields/ongoing'
+import { temporalRelationsField } from './fields/temporalRelations'
+import { validateEndYear, validateStartYear } from './fields/years'
 import { algoliaAfterChange, algoliaAfterDelete } from './hooks/algolia'
-
-const validateStartYear: NumberFieldSingleValidation = (value, { data }) => {
-  const endYear = (data as { endYear?: number | null })?.endYear
-  if (typeof value === 'number' && typeof endYear === 'number' && value > endYear) {
-    return 'Start year cannot be after end year'
-  }
-  return true
-}
-
-const validateEndYear: NumberFieldSingleValidation = (value, { data }) => {
-  const startYear = (data as { startYear?: number | null })?.startYear
-  if (typeof value === 'number' && typeof startYear === 'number' && value < startYear) {
-    return 'End year cannot be before start year'
-  }
-  return true
-}
+import { removeRelationsToEntry } from './hooks/removeRelationsToEntry'
+import { validateTemporalOrder } from './hooks/validateTemporalOrder'
 
 // Relationship values come back as a bare id for single-collection relations,
 // or as a { relationTo, value } object for polymorphic ones. Normalize to the id.
@@ -63,8 +48,13 @@ export const configPerson: CollectionConfig<'person'> = {
   access: {
     read: () => true,
   },
+  // Several entries at once could contradict each other in ways a single check cannot see.
+  disableBulkEdit: true,
+  disableBulkDelete: true,
   hooks: {
+    beforeChange: [validateTemporalOrder],
     afterChange: [algoliaAfterChange],
+    beforeDelete: [removeRelationsToEntry],
     afterDelete: [algoliaAfterDelete],
   },
   fields: [
@@ -95,14 +85,7 @@ export const configPerson: CollectionConfig<'person'> = {
         description: 'Gender of the person',
       },
     },
-    {
-      name: 'stillActive',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Whether the person is still active/alive',
-      },
-    },
+    ongoingField,
     {
       name: 'startYear',
       type: 'number',
@@ -115,7 +98,7 @@ export const configPerson: CollectionConfig<'person'> = {
       name: 'endYear',
       type: 'number',
       admin: {
-        description: 'Year the person died (negative for BCE)',
+        description: 'Year the person died (negative for BCE). Leave empty if unknown.',
       },
       validate: validateEndYear,
     },
@@ -157,6 +140,7 @@ export const configPerson: CollectionConfig<'person'> = {
       },
       validate: validateChildren,
     },
+    temporalRelationsField('person'),
     {
       name: 'image',
       type: 'relationship',

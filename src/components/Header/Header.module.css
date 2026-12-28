@@ -4,13 +4,25 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 5rem;
+  gap: 0.75rem;
   height: max-content;
   padding: 0.5rem;
   line-height: 1;
   color: var(--Header-color);
   background-color: var(--Header-backgroundColor);
   box-shadow: 0 -1rem 0.75rem 1rem rgba(0 0 0 / 25%);
+}
+
+.Header_start {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The open search field needs the space of the view switch. */
+.Header:has([role='search']) .Header_views {
+  display: none;
 }
 
 .Header_nav {
@@ -24,10 +36,21 @@
   .Header {
     padding-right: 1rem;
     padding-left: 1rem;
-    gap: 1.5rem;
   }
+}
 
+/* md */
+@media (min-width: 621px) {
+  .Header,
+  .Header_start,
   .Header_nav {
     gap: 1.5rem;
+  }
+}
+
+/* lg */
+@media (min-width: 769px) {
+  .Header:has([role='search']) .Header_views {
+    display: block;
   }
 }

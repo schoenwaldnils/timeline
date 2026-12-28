@@ -7,7 +7,7 @@ export const updateEventProps = (event: Event): Event => {
     startYear: event.year,
   })
 
-  if (!calcedTimes) {
+  if (calcedTimes == null) {
     return event
   }
 

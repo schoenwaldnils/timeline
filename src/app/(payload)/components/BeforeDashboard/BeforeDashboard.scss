@@ -1,24 +1,48 @@
 @import '~@payloadcms/ui/scss';
 
-.dashboard .before-dashboard {
-  margin-bottom: base(1.5);
+.dashboard .BeforeDashboard {
+  display: grid;
+  gap: base(0.8);
+  margin-bottom: base(1.6);
 
-  &__banner {
-    & h4 {
-      margin: 0;
-    }
+  &-title,
+  &-heading,
+  &-hint,
+  &-banner {
+    margin: 0;
   }
 
-  &__instructions {
-    list-style: decimal;
-    margin-bottom: base(0.5);
-
-    & li {
-      width: 100%;
-    }
+  &-banner {
+    padding: base(0.8);
   }
 
-  & a:hover {
-    opacity: 0.85;
+  &-contradictions,
+  &-entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &-contradictions {
+    display: grid;
+    gap: base(0.8);
+    margin-top: base(0.4);
+  }
+
+  &-entries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: base(0.2) base(0.8);
+    margin-top: base(0.4);
+  }
+
+  & a {
+    color: inherit;
+    text-decoration: underline;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-thickness: 2px;
+    }
   }
 }
