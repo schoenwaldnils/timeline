@@ -1,13 +1,16 @@
 'use server'
 
 import config from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
 import type { AlgoliaIndex } from '@/@types/algolia.d'
 import type { FormatedData } from '@/@types/Data.d'
-import type { Locale } from '@/i18n-config'
+import { i18n, type Locale } from '@/i18n-config'
+import { sidebarCacheTag } from '@/lib/sidebarCache'
 import { formatEvent, formatPerson, formatTime } from '@/utils/objectFormating/formatData'
 import { toInverseRelations } from '@/utils/objectFormating/temporalRelations'
+import { toEntryKey } from '@/utils/sequence'
 
 /** Find the relations other entries store about this one. */
 const fetchInverseRelations = async (
@@ -39,19 +42,23 @@ const fetchInverseRelations = async (
  * local API. For persons it also resolves parents via the reverse `children`
  * relationship (the persons whose `children` include this id).
  */
-export const fetchContentData = async <T extends AlgoliaIndex>(
+const loadContentData = async <T extends AlgoliaIndex>(
   type: T,
-  id: string,
+  id: number,
   locale: Locale,
-): Promise<FormatedData<T> | null> => {
+): Promise<FormatedData<T>> => {
   const payload = await getPayload({ config })
 
   switch (type) {
     case 'person': {
-      const doc = await payload
-        .findByID({ collection: 'person', id, locale, depth: 1 })
-        .catch(() => null)
-      if (!doc) return null
+      const doc = await payload.findByID({
+        collection: 'person',
+        id,
+        locale,
+        depth: 1,
+        disableErrors: true,
+      })
+      if (!doc) throw new SidebarEntryNotFound()
 
       const [parents, inverse] = await Promise.all([
         payload.find({
@@ -68,10 +75,14 @@ export const fetchContentData = async <T extends AlgoliaIndex>(
     }
 
     case 'time': {
-      const doc = await payload
-        .findByID({ collection: 'time', id, locale, depth: 1 })
-        .catch(() => null)
-      if (!doc) return null
+      const doc = await payload.findByID({
+        collection: 'time',
+        id,
+        locale,
+        depth: 1,
+        disableErrors: true,
+      })
+      if (!doc) throw new SidebarEntryNotFound()
 
       const inverse = await fetchInverseRelations(payload, type, doc.id, locale)
 
@@ -79,10 +90,14 @@ export const fetchContentData = async <T extends AlgoliaIndex>(
     }
 
     case 'event': {
-      const doc = await payload
-        .findByID({ collection: 'event', id, locale, depth: 1 })
-        .catch(() => null)
-      if (!doc) return null
+      const doc = await payload.findByID({
+        collection: 'event',
+        id,
+        locale,
+        depth: 1,
+        disableErrors: true,
+      })
+      if (!doc) throw new SidebarEntryNotFound()
 
       const inverse = await fetchInverseRelations(payload, type, doc.id, locale)
 
@@ -90,6 +105,39 @@ export const fetchContentData = async <T extends AlgoliaIndex>(
     }
 
     default:
-      return null
+      throw new SidebarEntryNotFound()
+  }
+}
+
+class SidebarEntryNotFound extends Error {}
+
+export const fetchContentData = async <T extends AlgoliaIndex>(
+  type: T,
+  id: string,
+  locale: Locale,
+): Promise<FormatedData<T> | null> => {
+  if (
+    (type !== 'person' && type !== 'time' && type !== 'event') ||
+    typeof id !== 'string' ||
+    !/^\d+$/.test(id) ||
+    !i18n.locales.includes(locale)
+  ) {
+    return null
+  }
+
+  const entryId = Number(id)
+  if (!Number.isSafeInteger(entryId) || entryId <= 0) return null
+
+  const loadCachedContent = unstable_cache(loadContentData<T>, ['sidebar-content-v1'], {
+    tags: [sidebarCacheTag(toEntryKey(type, entryId))],
+    // Refresh eventually for direct database writes and scripts run outside Next.js.
+    revalidate: 3600,
+  })
+
+  try {
+    return await loadCachedContent(type, entryId, locale)
+  } catch (error) {
+    if (error instanceof SidebarEntryNotFound) return null
+    throw error
   }
 }

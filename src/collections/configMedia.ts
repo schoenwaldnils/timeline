@@ -1,5 +1,10 @@
 import type { CollectionConfig } from 'payload'
 
+import {
+  revalidateMediaSidebars,
+  revalidateSidebarBeforeDelete,
+} from '@/collections/hooks/revalidateSidebar'
+
 export const configMedia: CollectionConfig<'media'> = {
   slug: 'media',
   labels: {
@@ -13,6 +18,10 @@ export const configMedia: CollectionConfig<'media'> = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [revalidateMediaSidebars],
+    beforeDelete: [revalidateSidebarBeforeDelete],
   },
   upload: {
     staticDir: 'media',
