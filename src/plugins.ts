@@ -1,5 +1,10 @@
-import { Plugin } from 'payload'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import type { Plugin } from 'payload'
 
-// Algolia search indexing is wired via collection afterChange/afterDelete hooks
-// (see src/collections/hooks/algolia.ts) rather than a plugin.
-export const plugins: Plugin[] = []
+export const plugins: Plugin[] = [
+  mcpPlugin({
+    collections: {
+      event: { enabled: { find: true, create: true, update: true } },
+    },
+  }),
+]
