@@ -28,7 +28,8 @@ export const test = base.extend({
   // The fixture callback is named `run` (not Playwright's conventional `use`) so
   // the react-hooks/rules-of-hooks lint rule doesn't mistake it for React's `use`.
   page: async ({ page }, run) => {
-    await page.route(algoliaHosts, (route) =>
+    // On the context, so that it also covers tabs a test opens itself.
+    await page.context().route(algoliaHosts, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',

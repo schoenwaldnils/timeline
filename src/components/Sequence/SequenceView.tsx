@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 
+import { USER_SCROLL_POSITION_SEQUENCE_KEY } from '@/data/constants'
+import { useSavedScrollPosition } from '@/hooks/useSavedScrollPosition'
 import { useSidebarStore } from '@/hooks/useSidebarStore'
 import { useStore } from '@/hooks/useStore'
 import { type EntryKey, layoutSequence, type SequenceEntry, toEntryKey } from '@/utils/sequence'
@@ -19,6 +21,7 @@ const ROW_HEIGHT = 28
 
 export const SequenceView = ({ entries }: { entries: SequenceEntry[] }) => {
   const t = useTranslations('ui')
+  useSavedScrollPosition(USER_SCROLL_POSITION_SEQUENCE_KEY)
   const filter = useStore((state) => state.filter)
   // The sidebar keeps its entry while it slides out, so `active` decides.
   const selectedKey = useSidebarStore(({ active, type, id }) =>

@@ -1,7 +1,6 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { RefObject } from 'react'
 
 import { YEARS_AFTER_ZERO, YEARS_BEFORE_ZERO } from '@/data/constants'
 import { useScaleStore } from '@/hooks/useScaleStore'
@@ -12,13 +11,7 @@ const TimelineView = dynamic(() => import('./TimelineView').then((m) => m.Timeli
   ssr: false,
 })
 
-export const Timeline = ({
-  data,
-  containerRef,
-}: {
-  data: TimelineQueryData
-  containerRef: RefObject<HTMLDivElement | null>
-}) => {
+export const Timeline = ({ data }: { data: TimelineQueryData }) => {
   const scale = useScaleStore((state) => state.scale)
   const filter = useStore((state) => state.filter)
   const formatedData = formatTimelineData(data, scale, filter)
@@ -31,7 +24,6 @@ export const Timeline = ({
       startYear={YEARS_BEFORE_ZERO}
       endYear={YEARS_AFTER_ZERO}
       scale={scale}
-      containerRef={containerRef}
     />
   )
 }
