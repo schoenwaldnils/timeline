@@ -25,9 +25,11 @@ modular pieces under `src/`: `collections`, `db.ts`, `jobs.ts`, `localization.ts
 - **Two i18n layers**: next-intl for the public site (`en`/`de`, `src/messages/*.json`,
   `src/i18n-config`, `src/utils/i18n.ts`) and Payload's own `localization` for
   localized content fields. They are independent.
-- **Search**: Algolia is wired through collection `afterChange`/`afterDelete` hooks
-  (`src/collections/hooks/algolia.ts`), not a Payload plugin (`src/plugins.ts` is
-  empty). Records are bilingual (English doc + German `name`).
+- **Search** uses Algolia. Collection hooks in `src/collections/hooks/algolia.ts`
+  update the index when an entry is saved or deleted. Each record combines the
+  English document with its German name.
+- **[MCP](#mcp-access)** gives authenticated clients access to events, persons,
+  and times. The plugin configuration lives in `src/plugins.ts`.
 - **DB**: `src/db.ts` normalizes the connection string's `sslmode` before the
   postgres adapter. Schema auto-syncs in dev; production runs `payload migrate` in
   the Vercel build.
