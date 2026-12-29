@@ -205,3 +205,10 @@ previews, add a `VERCEL_AUTOMATION_BYPASS_SECRET` repo secret (Vercel → Projec
 → Deployment Protection → Protection Bypass for Automation) so the gate can
 reach protected URLs. To block bad builds before they merge, add the `smoke`
 job as a required status check on `main`.
+
+### MCP access
+
+The MCP endpoint is `https://timeline.schoen.world/api/mcp`. In Payload admin,
+open **MCP** → **API Keys**, create a key, and select the event permissions the
+client needs. Configure the client to use Streamable HTTP and send the key in
+the `Authorization: Bearer <key>` header.

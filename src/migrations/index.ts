@@ -1,6 +1,7 @@
 import * as migration_20260613_000214_initial from './20260613_000214_initial'
 import * as migration_20261202_141818_payload_3_94 from './20261202_141818_payload_3_94'
 import * as migration_20261227_213318_temporal_relations from './20261227_213318_temporal_relations'
+import * as migration_20261229_110005_payload_mcp from './20261229_110005_payload_mcp'
 
 export const migrations = [
   {
@@ -17,5 +18,10 @@ export const migrations = [
     up: migration_20261227_213318_temporal_relations.up,
     down: migration_20261227_213318_temporal_relations.down,
     name: '20261227_213318_temporal_relations',
+  },
+  {
+    up: migration_20261229_110005_payload_mcp.up,
+    down: migration_20261229_110005_payload_mcp.down,
+    name: '20261229_110005_payload_mcp',
   },
 ]
