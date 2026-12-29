@@ -27,3 +27,4 @@ certificates
 media
 contentful-export
 .env*.local
+back.env.local
