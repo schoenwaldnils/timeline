@@ -509,6 +509,34 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  person?: {
+    /**
+     * Allow clients to find person.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create person.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update person.
+     */
+    update?: boolean | null;
+  };
+  time?: {
+    /**
+     * Allow clients to find time.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create time.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update time.
+     */
+    update?: boolean | null;
+  };
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -780,6 +808,20 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
   label?: T;
   description?: T;
   event?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  person?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  time?:
     | T
     | {
         find?: T;
