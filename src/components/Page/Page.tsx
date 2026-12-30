@@ -1,10 +1,8 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useRef } from 'react'
 
 import { Timeline } from '@/components/Timeline'
-import { useScrollPosition } from '@/hooks/useScrollPosition'
 import { TimelineQueryData } from '@/utils/objectFormating/formatTimelineData'
 
 import { PageShell } from './PageShell'
@@ -21,12 +19,8 @@ const ScaleIndicator = dynamic(
 )
 
 export const Page = ({ timelineData }: { timelineData: TimelineQueryData }) => {
-  const ref = useRef<HTMLDivElement>(null)
-  const elementRef = useScrollPosition(ref)
-
   return (
     <PageShell
-      contentRef={elementRef}
       controls={
         <>
           <Scaling />
@@ -34,7 +28,7 @@ export const Page = ({ timelineData }: { timelineData: TimelineQueryData }) => {
         </>
       }
     >
-      <Timeline data={timelineData} containerRef={ref} />
+      <Timeline data={timelineData} />
     </PageShell>
   )
 }
