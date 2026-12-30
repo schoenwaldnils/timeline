@@ -15,9 +15,8 @@ Guidance for coding agents working in this repository.
   routine edits to Events, Persons, and Times. Check for an existing entry
   before creating one. Verify the English and German records in Payload and
   check the relevant public views after saving.
-- **Event dates** — Create an Event only if it has a specific year or if its
-  year is unknown and it has a temporal relation to another entry. Do not
-  create Events for approximate years.
+- **Event dates** — Create an Event only when the source gives a fixed year.
+  Skip candidates whose dates are approximate, given as a range, or unknown.
 - **Shared person names** — When a source numbers people with the same name,
   follow that order and use suffixes such as `(1/2)` and `(2/2)` in both languages.
 - **After any schema/field change**, run `pnpm generate:payload-types` (and
