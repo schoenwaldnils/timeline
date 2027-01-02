@@ -10,9 +10,9 @@
     },
     {
       "name": "Dev",
-      "command": "pnpm dev",
+      "command": "pnpm exec next dev -p 3002",
       "icon": "play",
-      "previewUrl": "https://localhost:3002",
+      "previewUrl": "http://localhost:3002",
       "autoOpenPreview": true,
       "stopOnSettle": true
     }

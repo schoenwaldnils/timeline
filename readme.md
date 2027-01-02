@@ -91,7 +91,7 @@ Payload auto-syncs the database schema on boot in dev.
 
 - **T3 Code:** the **Setup** action in `t3.json` runs the script when T3 creates a worktree. Import the actions once on every machine: **Settings → Projects → Actions → Import scripts**. T3 does not run it before that.
 - **Any other worktree:** run `sh scripts/setup-worktree.sh` in it. Running it again is safe: it keeps an existing `.env` and existing entries.
-- **Preview in T3 Code:** the **Dev** action starts the server and opens it in the browser of the T3 desktop app, also when the worktree is on another machine. Press **Reload** if the page opens before the server is ready. T3 stops the server when the thread settles. On another machine the certificate is not trusted, so T3 asks first.
+- **Preview in T3 Code:** the **Dev** action starts the server and opens it in the browser of the T3 desktop app, also when the worktree is on another machine. Press **Reload** if the page opens before the server is ready. T3 stops the server when the thread settles. The action uses plain http, because Next.js cannot install its certificate on every machine; `pnpm dev` uses https and falls back to http there.
 - **Admin:** create the first user at `/admin`.
 - **Two servers at once:** give the second one another port, for example `pnpm dev -p 3003`.
 - **Clean up:** removing a worktree keeps its database. Drop it with `docker exec timeline-postgres-1 psql -U postgres -c 'DROP DATABASE IF EXISTS worktree_<folder name>'`; `.env` has the exact name.
