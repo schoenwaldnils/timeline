@@ -1,3 +1,6 @@
+# A fixed name, so every worktree uses the same container.
+name: timeline
+
 services:
   postgres:
     image: postgres:17-alpine

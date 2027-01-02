@@ -3,10 +3,18 @@
   "scripts": [
     {
       "name": "Setup",
-      "command": "ln -s \"$T3CODE_PROJECT_ROOT/.env\" .env && pnpm install --frozen-lockfile",
+      "command": "sh scripts/setup-worktree.sh",
       "icon": "configure",
       "runOnWorktreeCreate": true,
       "async": false
+    },
+    {
+      "name": "Dev",
+      "command": "pnpm dev",
+      "icon": "play",
+      "previewUrl": "https://localhost:3002",
+      "autoOpenPreview": true,
+      "stopOnSettle": true
     }
   ]
 }
